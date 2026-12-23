@@ -957,6 +957,67 @@ input[type="range"]::-moz-range-thumb {
   .logo-icon { width: 30px; height: 30px; font-size: 16px; }
 }
 
+/* Unified Front / Back upload tabs */
+.upload-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+.upload-tab-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+}
+.upload-tab-btn:hover {
+  color: var(--text-dark);
+}
+.upload-tab-btn.active {
+  background: #ffffff;
+  color: var(--p);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(124, 58, 237, 0.12);
+}
+.upload-tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+.upload-tab-btn.uploaded .upload-tab-dot {
+  background: var(--green);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+.upload-tab-pane {
+  display: none;
+}
+.upload-tab-pane.active {
+  display: block;
+}
+.pane-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+  min-height: 0;
+}
+
 @media print {
   body * { visibility: hidden; }
   #printStage, #printStage * { visibility: visible; }
@@ -985,62 +1046,80 @@ input[type="range"]::-moz-range-thumb {
   <!-- Sidebar -->
   <div class="sidebar">
     <div class="sidebar-scroll">
-      <!-- Front Upload -->
+      <!-- Unified Front & Back Upload Tab Card -->
       <div class="sec-card">
-        <div class="sec-title">
-          <span class="sec-title-left"><span class="step-num">1</span> Front Document / Photo</span>
-          <button type="button" class="btn-danger" id="clearFrontBtn" style="display:none"><i class="fa-solid fa-xmark"></i> Remove</button>
+        <div class="sec-title" style="margin-bottom:9px">
+          <span class="sec-title-left"><span class="step-num">1</span> Upload Document / Photo</span>
+          <span style="display:inline-flex;align-items:center;gap:6px">
+            <button type="button" class="btn-danger" id="clearFrontBtn" style="display:none"><i class="fa-solid fa-xmark"></i> Remove Front</button>
+            <button type="button" class="btn-danger" id="clearBackBtn" style="display:none"><i class="fa-solid fa-xmark"></i> Remove Back</button>
+          </span>
         </div>
-        <label for="frontFileInput" class="upload-zone" id="frontDropZone">
-          <span class="upload-icon-circle"><i class="fa-solid fa-cloud-arrow-up"></i></span>
-          <b id="frontLabelText">Click or Drag Front Photo / PDF</b>
-          <div class="format-chips">
-            <span class="format-chip">JPG</span>
-            <span class="format-chip">PNG</span>
-            <span class="format-chip">WEBP</span>
-            <span class="format-chip">PDF</span>
+
+        <div class="upload-tabs" role="tablist" aria-label="Document side">
+          <button type="button" class="upload-tab-btn active" id="uploadTabFront" role="tab" aria-selected="true">
+            <span class="upload-tab-dot"></span> Front
+          </button>
+          <button type="button" class="upload-tab-btn" id="uploadTabBack" role="tab" aria-selected="false">
+            <span class="upload-tab-dot"></span> Back <span style="font-size:10px;font-weight:600;opacity:0.75">(Opt.)</span>
+          </button>
+        </div>
+
+        <!-- Front Pane -->
+        <div class="upload-tab-pane active" id="uploadPaneFront" role="tabpanel">
+          <label for="frontFileInput" class="upload-zone" id="frontDropZone">
+            <span class="upload-icon-circle"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+            <b id="frontLabelText">Click or Drag Front Photo / PDF</b>
+            <div class="format-chips">
+              <span class="format-chip">JPG</span>
+              <span class="format-chip">PNG</span>
+              <span class="format-chip">WEBP</span>
+              <span class="format-chip">PDF</span>
+            </div>
+            <span class="file-name" id="frontFileName"></span>
+          </label>
+          <input type="file" id="frontFileInput" accept="image/*,application/pdf" style="display:none">
+
+          <div class="doc-action-grid">
+            <button type="button" class="btn btn-restore-orig" id="restoreFrontOrigBtn" style="display:none">
+              <i class="fa-solid fa-rotate-left"></i> Restore Original
+            </button>
+            <button type="button" class="btn btn-crop-normal" id="openFrontNormalCropBtn" style="display:none;margin-top:0">
+              <i class="fa-solid fa-crop-simple"></i> Crop Front
+            </button>
+            <button type="button" class="btn btn-skew" id="openFrontPerspectiveBtn" style="display:none;margin-top:0">
+              <i class="fa-solid fa-vector-square"></i> 4-Corner
+            </button>
           </div>
-          <span class="file-name" id="frontFileName"></span>
-        </label>
-        <input type="file" id="frontFileInput" accept="image/*,application/pdf" style="display:none">
-
-        <div class="doc-action-grid">
-          <button type="button" class="btn btn-restore-orig" id="restoreFrontOrigBtn" style="display:none">
-            <i class="fa-solid fa-rotate-left"></i> Restore Original
-          </button>
-          <button type="button" class="btn btn-crop-normal" id="openFrontNormalCropBtn" style="display:none;margin-top:0">
-            <i class="fa-solid fa-crop-simple"></i> Crop Front
-          </button>
-          <button type="button" class="btn btn-skew" id="openFrontPerspectiveBtn" style="display:none;margin-top:0">
-            <i class="fa-solid fa-vector-square"></i> 4-Corner
-          </button>
         </div>
-      </div>
 
-      <!-- Back Upload -->
-      <div class="sec-card">
-        <div class="sec-title">
-          <span class="sec-title-left"><span class="step-num">2</span> Back Document <span style="font-weight:600;color:#94a3b8;font-size:10px;text-transform:none">(Optional)</span></span>
-          <button type="button" class="btn-danger" id="clearBackBtn" style="display:none"><i class="fa-solid fa-xmark"></i> Remove</button>
-        </div>
-        <label for="backFileInput" class="upload-zone" id="backDropZone">
-          <span class="upload-icon-circle"><i class="fa-solid fa-cloud-arrow-up"></i></span>
-          <b id="backLabelText">Click or Drag Back Photo / PDF</b>
-          <small>2-in-1 Side-by-Side ya Top-Bottom ke liye</small>
-          <span class="file-name" id="backFileName"></span>
-        </label>
-        <input type="file" id="backFileInput" accept="image/*,application/pdf" style="display:none">
+        <!-- Back Pane -->
+        <div class="upload-tab-pane" id="uploadPaneBack" role="tabpanel">
+          <label for="backFileInput" class="upload-zone" id="backDropZone">
+            <span class="upload-icon-circle"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+            <b id="backLabelText">Click or Drag Back Photo / PDF</b>
+            <small>2-in-1 Side-by-Side ya Top-Bottom ke liye</small>
+            <div class="format-chips">
+              <span class="format-chip">JPG</span>
+              <span class="format-chip">PNG</span>
+              <span class="format-chip">WEBP</span>
+              <span class="format-chip">PDF</span>
+            </div>
+            <span class="file-name" id="backFileName"></span>
+          </label>
+          <input type="file" id="backFileInput" accept="image/*,application/pdf" style="display:none">
 
-        <div class="doc-action-grid">
-          <button type="button" class="btn btn-restore-orig" id="restoreBackOrigBtn" style="display:none">
-            <i class="fa-solid fa-rotate-left"></i> Restore Original
-          </button>
-          <button type="button" class="btn btn-crop-normal" id="openBackNormalCropBtn" style="display:none;margin-top:0">
-            <i class="fa-solid fa-crop-simple"></i> Crop Back
-          </button>
-          <button type="button" class="btn btn-skew" id="openBackPerspectiveBtn" style="display:none;margin-top:0">
-            <i class="fa-solid fa-vector-square"></i> 4-Corner
-          </button>
+          <div class="doc-action-grid">
+            <button type="button" class="btn btn-restore-orig" id="restoreBackOrigBtn" style="display:none">
+              <i class="fa-solid fa-rotate-left"></i> Restore Original
+            </button>
+            <button type="button" class="btn btn-crop-normal" id="openBackNormalCropBtn" style="display:none;margin-top:0">
+              <i class="fa-solid fa-crop-simple"></i> Crop Back
+            </button>
+            <button type="button" class="btn btn-skew" id="openBackPerspectiveBtn" style="display:none;margin-top:0">
+              <i class="fa-solid fa-vector-square"></i> 4-Corner
+            </button>
+          </div>
         </div>
       </div>
 
@@ -2284,14 +2363,40 @@ async function processFile(file, side) {
   await jcApplyAutoCrop(side, { source: 'upload' });
 }
 
+let activeUploadTab = 'front';
+
+function switchUploadTab(side) {
+  activeUploadTab = side === 'back' ? 'back' : 'front';
+  const isFront = activeUploadTab === 'front';
+  const tabF = document.getElementById('uploadTabFront');
+  const tabB = document.getElementById('uploadTabBack');
+  const paneF = document.getElementById('uploadPaneFront');
+  const paneB = document.getElementById('uploadPaneBack');
+  if (tabF) { tabF.classList.toggle('active', isFront); tabF.setAttribute('aria-selected', String(isFront)); }
+  if (tabB) { tabB.classList.toggle('active', !isFront); tabB.setAttribute('aria-selected', String(!isFront)); }
+  if (paneF) paneF.classList.toggle('active', isFront);
+  if (paneB) paneB.classList.toggle('active', !isFront);
+  // Show only the Remove button relevant to the active tab
+  const clearF = document.getElementById('clearFrontBtn');
+  const clearB = document.getElementById('clearBackBtn');
+  if (clearF) clearF.style.display = (isFront && state.front) ? 'inline-block' : 'none';
+  if (clearB) clearB.style.display = (!isFront && state.back) ? 'inline-block' : 'none';
+}
+
+document.getElementById('uploadTabFront').onclick = () => switchUploadTab('front');
+document.getElementById('uploadTabBack').onclick = () => switchUploadTab('back');
+
 function updateUploadUI(side) {
   const isFront = side === 'front';
   const nameEl = document.getElementById(isFront ? 'frontFileName' : 'backFileName');
   const labelEl = document.getElementById(isFront ? 'frontLabelText' : 'backLabelText');
   const clearEl = document.getElementById(isFront ? 'clearFrontBtn' : 'clearBackBtn');
+  const tabBtn = document.getElementById(isFront ? 'uploadTabFront' : 'uploadTabBack');
   const restoreBtn = document.getElementById(isFront ? 'restoreFrontOrigBtn' : 'restoreBackOrigBtn');
   const normalCropBtn = document.getElementById(isFront ? 'openFrontNormalCropBtn' : 'openBackNormalCropBtn');
   const skewBtn = document.getElementById(isFront ? 'openFrontPerspectiveBtn' : 'openBackPerspectiveBtn');
+
+  if (tabBtn) tabBtn.classList.toggle('uploaded', Boolean(state[side]));
 
   if (state[side]) {
     const tag = state[side + 'CropInfo'] === 'quad' ? ' (Auto-Straightened)'
@@ -2299,7 +2404,7 @@ function updateUploadUI(side) {
               : state[side + 'CropInfo'] === 'manual' ? ' (Cropped)' : '';
     nameEl.textContent = '✓ ' + state[side + 'Name'] + tag;
     labelEl.textContent = 'Change ' + (isFront ? 'Front' : 'Back') + ' File';
-    clearEl.style.display = 'inline-block';
+    clearEl.style.display = (activeUploadTab === side) ? 'inline-block' : 'none';
     if (restoreBtn) {
       restoreBtn.style.display = (state[side + 'CropInfo'] && state[side + 'Original']) ? 'inline-flex' : 'none';
     }
@@ -2345,6 +2450,7 @@ document.getElementById('backFileInput').addEventListener('change', function() {
 // Paste
 function handlePasteBlob(blob, name = 'Pasted_Image.png') {
   const side = !state.front ? 'front' : 'back';
+  switchUploadTab(side);
   const file = new File([blob], name, { type: blob.type || 'image/png' });
   processFile(file, side);
 }
@@ -2432,6 +2538,7 @@ document.getElementById('resetBtn').onclick = () => {
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'original'));
   updateUploadUI('front');
   updateUploadUI('back');
+  switchUploadTab('front');
   renderSheet();
 };
 
