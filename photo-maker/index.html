@@ -356,29 +356,29 @@
     <section class="header-toolbar">
         <!-- Ribbon Tabs -->
         <div class="ribbon-tabs">
-            <button type="button" class="ribbon-tab active" data-tab="faceEnhance" onclick="switchRibbonTab('faceEnhance')">
-                <i class="fa-solid fa-face-smile" style="color:var(--accent-amber);"></i> Face Enhance Suite
-                <span class="tab-badge">PRO</span>
-            </button>
-            <button type="button" class="ribbon-tab" data-tab="bgCutout" onclick="switchRibbonTab('bgCutout')">
+            <button type="button" class="ribbon-tab active" data-tab="bgCutout" onclick="switchRibbonTab('bgCutout')">
                 <i class="fa-solid fa-scissors" style="color:var(--accent-pink);"></i> Auto AI Background
                 <span class="tab-badge">CUTOUT</span>
+            </button>
+            <button type="button" class="ribbon-tab" data-tab="faceEnhance" onclick="switchRibbonTab('faceEnhance')">
+                <i class="fa-solid fa-face-smile" style="color:var(--accent-amber);"></i> Face Enhance Suite
+                <span class="tab-badge">PRO</span>
             </button>
             <button type="button" class="ribbon-tab" data-tab="colorLighting" onclick="switchRibbonTab('colorLighting')">
                 <i class="fa-solid fa-sliders" style="color:var(--accent-blue);"></i> Light &amp; Color
             </button>
-            <button type="button" class="ribbon-tab" data-tab="presets" onclick="switchRibbonTab('presets')">
-                <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent-purple);"></i> Quick Presets
-            </button>
             <button type="button" class="ribbon-tab" data-tab="allTools" onclick="switchRibbonTab('allTools')">
                 <i class="fa-solid fa-border-all"></i> All Controls
+            </button>
+            <button type="button" class="ribbon-tab" data-tab="presets" onclick="switchRibbonTab('presets')">
+                <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent-purple);"></i> Quick Presets
             </button>
         </div>
 
         <!-- Shelf Controls (Live Header Sliders & Buttons) -->
         <div class="ribbon-shelf">
-            <!-- TAB 1: FACE ENHANCE SUITE -->
-            <div id="pane-faceEnhance" class="shelf-pane active">
+            <!-- TAB 2: FACE ENHANCE SUITE -->
+            <div id="pane-faceEnhance" class="shelf-pane">
                 <button type="button" class="btn-oneclick-glow" onclick="applyOneClickEnhance()">
                     <i class="fa-solid fa-wand-sparkles"></i> ✨ 1-Click Studio Face Glow
                 </button>
@@ -432,8 +432,8 @@
                 </div>
             </div>
 
-            <!-- TAB 2: AI BACKGROUND CUTOUT -->
-            <div id="pane-bgCutout" class="shelf-pane">
+            <!-- TAB 1: AI BACKGROUND CUTOUT -->
+            <div id="pane-bgCutout" class="shelf-pane active">
                 <div class="tool-group">
                     <label class="ribbon-toggle">
                         <input type="checkbox" id="removeBgToggle" checked onchange="handleBgToggle()">
