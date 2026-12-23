@@ -690,6 +690,11 @@ input[type="range"] { width: 100%; accent-color: var(--p); height: 5px; border-r
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <button type="button" class="btn btn-outline" id="pvcRot90Left">↶ −90°</button>
+          <button type="button" class="btn btn-outline" id="pvcRot90Right">↷ +90°</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
           <button type="button" class="btn btn-outline" id="pvcRotLeft">↶ −1°</button>
           <button type="button" class="btn btn-outline" id="pvcRotRight">↷ +1°</button>
         </div>
@@ -2358,10 +2363,36 @@ if (pvcRatioSel) {
   };
 }
 
+function rotateNormalCropImage(angle) {
+  const im = normCropImgs[normCropSide];
+  if (!im || !im.width) return;
+  const c = document.createElement('canvas');
+  const is90 = Math.abs(angle) % 180 === 90;
+  c.width = is90 ? im.height : im.width;
+  c.height = is90 ? im.width : im.height;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.translate(c.width / 2, c.height / 2);
+  ctx.rotate((angle * Math.PI) / 180);
+  ctx.drawImage(im, -im.width / 2, -im.height / 2);
+
+  const rotated = new Image();
+  rotated.onload = () => {
+    normCropImgs[normCropSide] = rotated;
+    normAngle = 0;
+    normZoom = 1;
+    autoDetectNormalCrop(false);
+  };
+  rotated.src = c.toDataURL('image/png');
+}
+
 document.getElementById('pvcAutoDetectBtn').onclick = () => autoDetectNormalCrop(true);
 document.getElementById('pvcResetBoxBtn').onclick = () => autoDetectNormalCrop(false);
 document.getElementById('pvcZoomPlus').onclick = () => { normZoom = Math.min(3, normZoom + 0.15); drawNormalCropEditor(); };
 document.getElementById('pvcZoomMinus').onclick = () => { normZoom = Math.max(0.5, normZoom - 0.15); drawNormalCropEditor(); };
+document.getElementById('pvcRot90Left').onclick = () => rotateNormalCropImage(-90);
+document.getElementById('pvcRot90Right').onclick = () => rotateNormalCropImage(90);
 document.getElementById('pvcRotLeft').onclick = () => { normAngle -= 1; drawNormalCropEditor(); };
 document.getElementById('pvcRotRight').onclick = () => { normAngle += 1; drawNormalCropEditor(); };
 
@@ -2371,6 +2402,20 @@ function exportNormalCroppedCard() {
   const sx = im.width / pvcCanvas.width, sy = im.height / pvcCanvas.height;
   const x = Math.max(0, normRect.x * sx), y = Math.max(0, normRect.y * sy);
   const w = Math.min(im.width - x, normRect.w * sx), h = Math.min(im.height - y, normRect.h * sy);
+
+  let sourceDrawable = im;
+  if (normAngle !== 0) {
+    const tmp = document.createElement('canvas');
+    tmp.width = im.width;
+    tmp.height = im.height;
+    const tctx = tmp.getContext('2d');
+    tctx.imageSmoothingEnabled = true;
+    tctx.imageSmoothingQuality = 'high';
+    tctx.translate(tmp.width / 2, tmp.height / 2);
+    tctx.rotate((normAngle * Math.PI) / 180);
+    tctx.drawImage(im, -im.width / 2, -im.height / 2);
+    sourceDrawable = tmp;
+  }
 
   const ratioMode = document.getElementById('pvcBoxRatioSelect')?.value || 'free';
   const c = document.createElement('canvas');
@@ -2387,7 +2432,7 @@ function exportNormalCroppedCard() {
   const ctx = c.getContext('2d');
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(im, x, y, w, h, 0, 0, c.width, c.height);
+  ctx.drawImage(sourceDrawable, x, y, w, h, 0, 0, c.width, c.height);
   return c.toDataURL('image/png');
 }
 
