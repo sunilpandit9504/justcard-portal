@@ -633,6 +633,937 @@
     .rate-box .s-name { font-size: 12px; font-weight: 750; color: #64748b; margin-bottom: 6px; }
     .rate-box .s-price { font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 900; color: #7c3aed; }
 
+    /* ============================================================
+       JUSTCARD PRO RETAILER DASHBOARD (NAVY / GOLD / ROYAL THEME)
+       ============================================================ */
+    body.jc-dash-active {
+      background: #eaf1fb !important;
+      background-image: none !important;
+    }
+    body.jc-dash-active > header#publicHeader,
+    body.jc-dash-active > footer#publicFooter {
+      display: none !important;
+    }
+
+    #retailerDashboardView.jc-dash-shell {
+      display: none;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #f3f7fe 0%, #e7eefb 100%);
+    }
+    body.jc-dash-active #retailerDashboardView.jc-dash-shell {
+      display: flex !important;
+    }
+
+    /* Sidebar Backdrop (mobile) */
+    .jcd-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 20, 56, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 210;
+    }
+    .jcd-backdrop.show { display: block; }
+
+    /* Left Navy Sidebar */
+    .jcd-sidebar {
+      width: 242px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #061b4e 0%, #09235f 55%, #071947 100%);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 220;
+      box-shadow: 6px 0 28px rgba(4, 16, 48, 0.22);
+    }
+    .jcd-sidebar::-webkit-scrollbar { width: 4px; }
+    .jcd-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 99px; }
+
+    .jcd-brand {
+      padding: 18px 18px 14px;
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 10px;
+    }
+    .jcd-brand-arc {
+      width: 118px;
+      height: 16px;
+      margin-bottom: -4px;
+    }
+    .jcd-brand-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 27px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.4px;
+      line-height: 1.05;
+    }
+    .jcd-brand-name span { color: #facc15; }
+    .jcd-brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #dbeafe;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+    }
+
+    .jcd-nav {
+      padding: 6px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+    .jcd-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      color: #dbeafe;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 0;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+    .jcd-nav-item i {
+      width: 20px;
+      text-align: center;
+      font-size: 14.5px;
+      opacity: 0.92;
+      flex-shrink: 0;
+    }
+    .jcd-nav-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      transform: translateX(2px);
+    }
+    .jcd-nav-item.active {
+      background: linear-gradient(90deg, #1d72f3 0%, #0ea5e9 100%);
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
+    }
+    .jcd-nav-item .jcd-chev {
+      margin-left: auto;
+      font-size: 11px;
+      transition: transform 0.2s;
+    }
+    .jcd-nav-item.open .jcd-chev { transform: rotate(180deg); }
+
+    .jcd-submenu {
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      padding: 2px 0 4px 30px;
+    }
+    .jcd-submenu.open { display: flex; }
+    .jcd-sublink {
+      color: #bfdbfe;
+      text-decoration: none;
+      font-size: 12.25px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s;
+      background: transparent;
+      border: 0;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .jcd-sublink:hover { background: rgba(255,255,255,0.09); color: #facc15; }
+
+    .jcd-logout-btn {
+      margin: 10px 14px 12px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f43f5e 0%, #dc2626 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.38);
+      transition: all 0.18s ease;
+    }
+    .jcd-logout-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    .jcd-sidebar-footer {
+      padding: 6px 14px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .jcd-kendra-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      font-style: italic;
+      color: #facc15;
+      line-height: 1.25;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .jcd-kendra-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      font-style: italic;
+      color: #dbeafe;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+    .jcd-tricolor-wave {
+      display: block;
+      width: calc(100% + 28px);
+      margin: 8px -14px 0;
+      height: 26px;
+    }
+
+    /* Main Right Column */
+    .jcd-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header Bar */
+    .jcd-topbar {
+      background: linear-gradient(90deg, #ffffff 0%, #f8fbff 100%);
+      border-bottom: 1px solid #dbe6f7;
+      height: 66px;
+      padding: 0 22px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      box-shadow: 0 4px 18px -10px rgba(10, 36, 99, 0.16);
+      overflow: visible;
+    }
+    .jcd-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 100%;
+      min-width: 0;
+    }
+    .jcd-gold-ribbon {
+      width: 44px;
+      height: 100%;
+      background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+      clip-path: polygon(0 0, 100% 0, 35% 100%, 0 100%);
+      flex-shrink: 0;
+    }
+    .jcd-menu-btn {
+      display: none;
+      background: #eff6ff;
+      color: #0b2460;
+      border: 1px solid #bfdbfe;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-left: 12px;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .jcd-tagline {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(16px, 2vw, 23px);
+      font-weight: 800;
+      font-style: italic;
+      color: #0b2460;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .jcd-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .jcd-bell-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #0b2460;
+      font-size: 17px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s;
+    }
+    .jcd-bell-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+    .jcd-bell-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+    }
+    .jcd-top-divider {
+      width: 1px;
+      height: 30px;
+      background: #dbe6f7;
+    }
+    .jcd-user-wrap { position: relative; }
+    .jcd-user-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 4px 6px;
+      border-radius: 12px;
+      transition: background 0.15s;
+    }
+    .jcd-user-btn:hover { background: #eff6ff; }
+    .jcd-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      border: 2px solid #bfdbfe;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+    .jcd-user-meta { text-align: left; line-height: 1.2; }
+    .jcd-user-meta b { display: block; font-size: 13px; color: #0f172a; font-weight: 800; max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .jcd-user-meta span { font-size: 11px; color: #64748b; font-weight: 600; }
+
+    .jcd-user-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 210px;
+      background: #ffffff;
+      border: 1px solid #dbe6f7;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(10, 36, 99, 0.18);
+      padding: 6px;
+      z-index: 250;
+    }
+    .jcd-user-menu.open { display: block; }
+    .jcd-menu-action {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: #334155;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 11px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s;
+    }
+    .jcd-menu-action:hover { background: #eff6ff; color: #1d4ed8; }
+    .jcd-menu-action.danger { color: #dc2626; }
+    .jcd-menu-action.danger:hover { background: #fef2f2; }
+
+    /* Inner Content Wrapper */
+    .jcd-content {
+      padding: 18px 22px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Row 1: 3 KPI Hero Cards */
+    .jcd-kpi-row {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1fr;
+      gap: 16px;
+    }
+    .jcd-kpi-card {
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+      min-height: 118px;
+      box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .jcd-kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.26);
+    }
+    .jcd-kpi-welcome {
+      background: linear-gradient(135deg, #f3f8ff 0%, #dbeafe 100%);
+      border: 1.5px solid #bfdbfe;
+      color: #0b2460;
+    }
+    .jcd-kpi-wallet {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 62%, #06b6d4 100%);
+      color: #ffffff;
+    }
+    .jcd-kpi-package {
+      background: linear-gradient(135deg, #5b21b6 0%, #7e22ce 50%, #c026d3 85%, #ea580c 125%);
+      color: #ffffff;
+    }
+    .jcd-kpi-card::after {
+      content: '';
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      right: -36px;
+      bottom: -48px;
+      pointer-events: none;
+    }
+    .jcd-kpi-icon {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .jcd-kpi-body {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .jcd-kpi-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      opacity: 0.95;
+      margin-bottom: 2px;
+    }
+    .jcd-kpi-welcome .jcd-kpi-label { color: #0b2460; }
+    .jcd-kpi-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .jcd-kpi-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-top: 3px;
+      opacity: 0.9;
+    }
+    .jcd-kpi-welcome .jcd-kpi-sub { color: #334155; }
+    .jcd-kpi-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 31px;
+      font-weight: 900;
+      color: #fde047;
+      line-height: 1.1;
+      letter-spacing: -0.4px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+    }
+    .jcd-kpi-pill-btn {
+      margin-top: 8px;
+      border: 0;
+      background: #ffffff;
+      color: #0b2460;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      transition: all 0.16s ease;
+    }
+    .jcd-kpi-pill-btn:hover { transform: translateY(-1px) scale(1.02); background: #fefce8; }
+
+    /* Row 2: Services + Recent Transactions */
+    .jcd-mid-row {
+      display: grid;
+      grid-template-columns: 1.72fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .jcd-panel {
+      background: #ffffff;
+      border: 1px solid #dbe6f7;
+      border-radius: 20px;
+      box-shadow: 0 10px 26px -14px rgba(10, 36, 99, 0.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .jcd-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 16px 0 0;
+      min-height: 46px;
+      border-bottom: 1px solid #edf2fc;
+    }
+    .jcd-panel-head.dark {
+      background: linear-gradient(90deg, #071b4d 0%, #0d2e7a 100%);
+      color: #ffffff;
+      border-bottom: 0;
+      padding: 0 16px;
+    }
+    .jcd-head-pill {
+      background: linear-gradient(90deg, #071b4d 0%, #0d2e7a 100%);
+      color: #ffffff;
+      padding: 10px 24px 10px 16px;
+      border-radius: 0 0 26px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .jcd-head-pill .bolt {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      color: #071b4d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    .jcd-head-link {
+      background: #e0ecff;
+      color: #0b2460;
+      border: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .jcd-head-link:hover { background: #bfdbfe; }
+    .jcd-panel-head.dark .jcd-head-link {
+      background: rgba(255,255,255,0.14);
+      color: #ffffff;
+    }
+    .jcd-panel-head.dark .jcd-head-link:hover { background: rgba(255,255,255,0.24); }
+
+    /* Services 5x2 Grid */
+    .jcd-svc-grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .jcd-svc-tile {
+      border-radius: 16px;
+      padding: 14px 8px 12px;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      text-align: center;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+    .jcd-svc-tile:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 22px -10px rgba(10, 36, 99, 0.28);
+    }
+    .jcd-svc-ico {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 24px;
+      box-shadow: 0 8px 16px -6px rgba(15, 23, 42, 0.32);
+    }
+    .jcd-svc-name {
+      font-size: 12.25px;
+      font-weight: 800;
+      color: #0b2460;
+      line-height: 1.25;
+    }
+    .jcd-svc-rate {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.92);
+      color: #0b2460;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .tile-blue { background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%); }
+    .tile-blue .jcd-svc-ico { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+    .tile-pink { background: linear-gradient(180deg, #fdf2f8 0%, #fce7f3 100%); }
+    .tile-pink .jcd-svc-ico { background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%); }
+    .tile-green { background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%); }
+    .tile-green .jcd-svc-ico { background: linear-gradient(135deg, #22c55e 0%, #15803d 100%); }
+    .tile-purple { background: linear-gradient(180deg, #f5f3ff 0%, #ede9fe 100%); }
+    .tile-purple .jcd-svc-ico { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); }
+    .tile-amber { background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); }
+    .tile-amber .jcd-svc-ico { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .tile-teal { background: linear-gradient(180deg, #f0fdfa 0%, #ccfbf1 100%); }
+    .tile-teal .jcd-svc-ico { background: linear-gradient(135deg, #14b8a6 0%, #0f766e 100%); }
+    .tile-rose { background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%); }
+    .tile-rose .jcd-svc-ico { background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%); }
+    .tile-sky { background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%); }
+    .tile-sky .jcd-svc-ico { background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); }
+    .tile-violet { background: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 100%); }
+    .tile-violet .jcd-svc-ico { background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%); }
+
+    /* Recent Transactions List */
+    .jcd-txn-list {
+      padding: 8px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .jcd-txn-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 4px;
+      border-bottom: 1px solid #edf2fc;
+    }
+    .jcd-txn-row:last-child { border-bottom: 0; }
+    .jcd-txn-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .jcd-txn-ico.credit { background: linear-gradient(135deg, #22c55e, #059669); }
+    .jcd-txn-ico.debit { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .jcd-txn-ico.free { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+    .jcd-txn-info { flex: 1; min-width: 0; }
+    .jcd-txn-info b {
+      display: block;
+      font-size: 12.75px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .jcd-txn-info small {
+      display: block;
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+    .jcd-txn-amt {
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .jcd-txn-amt.credit { color: #059669; }
+    .jcd-txn-amt.debit { color: #dc2626; }
+    .jcd-txn-amt.free {
+      background: #f3e8ff;
+      color: #6d28d9;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    /* Row 3: Package Info + Promo Banner + Need Help */
+    .jcd-bot-row {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr 0.72fr;
+      gap: 16px;
+    }
+    .jcd-pkg-body {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+    }
+    .jcd-pkg-badge-svg { width: 80px; height: 80px; flex-shrink: 0; }
+    .jcd-pkg-details {
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.75;
+      font-weight: 600;
+    }
+    .jcd-pkg-details b { color: #0f172a; font-weight: 800; }
+    .jcd-manage-btn {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      color: #071b4d;
+      border: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+    }
+    .jcd-manage-btn:hover { filter: brightness(1.05); }
+
+    /* Promo Banner */
+    .jcd-promo-banner {
+      background: linear-gradient(135deg, #061b4e 0%, #0d3282 58%, #1d4ed8 100%);
+      border-radius: 20px;
+      padding: 18px 22px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 28px -10px rgba(6, 27, 78, 0.45);
+    }
+    .jcd-promo-banner::before {
+      content: '';
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.25) 0%, transparent 70%);
+      right: -30px;
+      top: -60px;
+      pointer-events: none;
+    }
+    .jcd-promo-text { position: relative; z-index: 1; }
+    .jcd-promo-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 23px;
+      font-weight: 900;
+      color: #fde047;
+      line-height: 1.08;
+    }
+    .jcd-promo-sub {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 9px;
+    }
+    .jcd-promo-pill {
+      display: inline-block;
+      background: linear-gradient(135deg, #fde047 0%, #facc15 100%);
+      color: #071b4d;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .jcd-promo-checks {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+    .jcd-promo-checks span { display: inline-flex; align-items: center; gap: 4px; }
+    .jcd-promo-checks i { color: #fde047; }
+    .jcd-promo-art { width: 145px; flex-shrink: 0; position: relative; z-index: 1; }
+
+    /* Need Help Card */
+    .jcd-help-card {
+      background: linear-gradient(180deg, #f3f8ff 0%, #dbeafe 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 20px;
+      padding: 18px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 26px -14px rgba(10, 36, 99, 0.2);
+    }
+    .jcd-help-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #0b2460;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 12px rgba(11, 36, 96, 0.14);
+    }
+    .jcd-help-card h4 { font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 800; color: #0b2460; }
+    .jcd-help-card p { font-size: 11.5px; color: #334155; font-weight: 600; line-height: 1.4; }
+    .jcd-contact-btn {
+      width: 100%;
+      border: 0;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
+      transition: all 0.15s;
+    }
+    .jcd-contact-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    /* Packages Section in Dashboard */
+    .jcd-pkg-section {
+      background: #ffffff;
+      border: 1px solid #dbe6f7;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 26px -14px rgba(10, 36, 99, 0.16);
+    }
+
+    /* Support Modal */
+    .jcd-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 20, 56, 0.65);
+      backdrop-filter: blur(5px);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .jcd-modal-overlay.open { display: flex; }
+    .jcd-modal-card {
+      background: #fff;
+      border-radius: 20px;
+      width: min(440px, 95vw);
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+    }
+
+    @media (max-width: 1200px) {
+      .jcd-svc-grid { grid-template-columns: repeat(4, 1fr); }
+      .jcd-bot-row { grid-template-columns: 1fr 1.2fr; }
+      .jcd-help-card { grid-column: span 2; flex-direction: row; text-align: left; justify-content: space-between; padding: 14px 20px; }
+      .jcd-contact-btn { width: auto; padding: 9px 20px; }
+    }
+    @media (max-width: 1024px) {
+      .jcd-sidebar {
+        position: fixed;
+        left: -260px;
+        top: 0;
+        bottom: 0;
+        transition: left 0.24s ease;
+      }
+      .jcd-sidebar.open { left: 0; }
+      .jcd-menu-btn { display: inline-flex; }
+      .jcd-gold-ribbon { display: none; }
+      .jcd-topbar { padding: 0 14px 0 0; }
+      .jcd-kpi-row { grid-template-columns: 1fr; }
+      .jcd-mid-row { grid-template-columns: 1fr; }
+      .jcd-bot-row { grid-template-columns: 1fr; }
+      .jcd-help-card { grid-column: auto; flex-direction: column; text-align: center; }
+      .jcd-contact-btn { width: 100%; }
+    }
+    @media (max-width: 640px) {
+      .jcd-content { padding: 12px 12px 24px; gap: 12px; }
+      .jcd-svc-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px; }
+      .jcd-promo-art { display: none; }
+      .jcd-user-meta { display: none; }
+      .jcd-tagline { font-size: 15px; }
+    }
+
     footer {
       background: #ffffff;
       border-top: 1px solid var(--border);
@@ -653,8 +1584,8 @@
 </head>
 <body>
 
-  <!-- TOP NAVBAR -->
-  <header>
+  <!-- TOP NAVBAR (Public View Only) -->
+  <header id="publicHeader">
     <a href="index.html" class="header-left">
       <div class="logo-icon">J</div>
       <div class="app-title">Justcard <span class="version-badge">Multi-Studio</span></div>
@@ -677,309 +1608,474 @@
   <!-- =========================================================================
        1. RETAILER SERVICE CONTROL PANEL (When Logged In)
        ========================================================================= -->
-  <main id="retailerDashboardView" style="display: none;" class="section-wrap">
-    
-    <!-- Retailer Welcome Hero Card (Compact) -->
-    <div class="retailer-hero-banner">
-      <div class="ret-info-side">
-        <h2>
-          <span>👋 Namaste, <span id="rShopName">Retailer</span>!</span>
-        </h2>
-        <div class="ret-meta-tags">
-          <div class="ret-tag"><i class="fa-solid fa-phone" style="color:#38bdf8;"></i> <span id="rMobile">9999999999</span></div>
-          <div class="ret-tag"><i class="fa-solid fa-id-badge" style="color:#a855f7;"></i> <span id="rUserId">USR-1001</span></div>
-          <div class="ret-tag" id="rPlanTag" style="background:#f3e8ff;border-color:#d8b4fe;color:#7e22ce;">
-            <i class="fa-solid fa-crown"></i> <span id="rPlanName">Pay-Per-Print</span>
-          </div>
-          <div class="ret-tag" style="background:rgba(16,185,129,0.2);border-color:#10b981;color:#6ee7b7;"><i class="fa-solid fa-circle-check"></i> Active</div>
-        </div>
-      </div>
+  <main id="retailerDashboardView" class="jc-dash-shell" style="display: none;">
+    <div class="jcd-backdrop" id="jcdBackdrop" onclick="toggleDashSidebar(false)"></div>
 
-      <div class="ret-wallet-box">
-        <div class="bal-label">Available Balance</div>
-        <div class="bal-amount">₹ <span id="rBalance">0.00</span></div>
-        <div class="ret-wallet-actions">
-          <button type="button" class="btn-ret-action primary" style="background:linear-gradient(135deg,#5f259f 0%,#7c3aed 100%);color:#fff;box-shadow:0 2px 8px rgba(95,37,159,0.35);" onclick="JustcardWallet.openRecharge()">
-            <i class="fa-solid fa-qrcode"></i> Add Money (PhonePe)
+    <!-- LEFT DEEP NAVY SIDEBAR -->
+    <aside class="jcd-sidebar" id="jcdSidebar">
+      <a href="index.html" class="jcd-brand">
+        <svg class="jcd-brand-arc" viewBox="0 0 120 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 16C34 2 86 2 114 16" stroke="#facc15" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+        <div class="jcd-brand-name">Just<span>card</span></div>
+        <div class="jcd-brand-sub">Digital Services</div>
+      </a>
+
+      <nav class="jcd-nav">
+        <button type="button" class="jcd-nav-item active" onclick="window.scrollTo({top:0,behavior:'smooth'}); toggleDashSidebar(false);">
+          <i class="fa-solid fa-house"></i> Dashboard
+        </button>
+        <button type="button" class="jcd-nav-item" onclick="JustcardWallet.openWalletDashboard(); toggleDashSidebar(false);">
+          <i class="fa-solid fa-wallet"></i> My Wallet
+        </button>
+        <button type="button" class="jcd-nav-item" onclick="scrollToDashSection('dashPackagesSection'); toggleDashSidebar(false);">
+          <i class="fa-solid fa-box-open"></i> My Package
+        </button>
+        <a href="single-pvc/index.html" class="jcd-nav-item">
+          <i class="fa-solid fa-id-card"></i> PVC Print
+        </a>
+        <a href="photo-maker/index.html" class="jcd-nav-item">
+          <i class="fa-solid fa-camera"></i> Photo Maker
+        </a>
+        <a href="resume-builder/index.html" class="jcd-nav-item">
+          <i class="fa-solid fa-file-lines"></i> Resume Builder
+        </a>
+        <a href="a4-document/index.html" class="jcd-nav-item">
+          <i class="fa-solid fa-file-invoice"></i> A4 Document
+        </a>
+
+        <button type="button" class="jcd-nav-item" id="jcdDigitalToggle" onclick="toggleDigitalSubmenu()">
+          <i class="fa-solid fa-layer-group"></i> Digital Services
+          <i class="fa-solid fa-chevron-down jcd-chev"></i>
+        </button>
+        <div class="jcd-submenu" id="jcdDigitalSubmenu">
+          <a href="pdf-editor/index.html" class="jcd-sublink"><i class="fa-solid fa-file-pen"></i> &nbsp;PDF Editor Pro</a>
+          <button type="button" class="jcd-sublink" onclick="toggleShowcaseView(); toggleDashSidebar(false);"><i class="fa-solid fa-globe"></i> &nbsp;Portal Showcase</button>
+        </div>
+
+        <button type="button" class="jcd-nav-item" onclick="JustcardWallet.openWalletDashboard(); toggleDashSidebar(false);">
+          <i class="fa-solid fa-clock-rotate-left"></i> Transaction History
+        </button>
+        <button type="button" class="jcd-nav-item" onclick="openSupportModal(); toggleDashSidebar(false);">
+          <i class="fa-solid fa-circle-question"></i> Support
+        </button>
+        <button type="button" class="jcd-nav-item" onclick="JustcardWallet.openWalletDashboard(); toggleDashSidebar(false);">
+          <i class="fa-solid fa-user-gear"></i> Profile Settings
+        </button>
+      </nav>
+
+      <button type="button" class="jcd-logout-btn" onclick="JustcardWallet.logout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+
+      <div class="jcd-sidebar-footer">
+        <div class="jcd-kendra-title">Justcard<br>Digital Kendra</div>
+        <div class="jcd-kendra-sub">Digital India...<br>Digital Bharat...</div>
+        <svg class="jcd-tricolor-wave" viewBox="0 0 240 30" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 14 Q60 0 120 12 T240 8 L240 30 L0 30 Z" fill="#f97316"/>
+          <path d="M0 19 Q60 6 120 17 T240 14 L240 30 L0 30 Z" fill="#ffffff"/>
+          <path d="M0 24 Q60 13 120 22 T240 19 L240 30 L0 30 Z" fill="#16a34a"/>
+        </svg>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN DASHBOARD -->
+    <div class="jcd-main">
+      <!-- Top Bar -->
+      <div class="jcd-topbar">
+        <div class="jcd-topbar-left">
+          <div class="jcd-gold-ribbon"></div>
+          <button type="button" class="jcd-menu-btn" onclick="toggleDashSidebar(true)" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
           </button>
-          <button type="button" class="btn-ret-action" onclick="JustcardWallet.openWalletDashboard()">
-            <i class="fa-solid fa-wallet"></i> Plans &amp; History
+          <div class="jcd-tagline">Ab Karein Kaam Ek Jagah Pe...</div>
+        </div>
+
+        <div class="jcd-topbar-right">
+          <button type="button" class="jcd-bell-btn" onclick="JustcardWallet.openWalletDashboard()" title="Notifications &amp; Wallet">
+            <i class="fa-solid fa-bell"></i>
+            <span class="jcd-bell-badge" id="rBellCount">2</span>
           </button>
-          <button type="button" class="btn-ret-action" onclick="toggleShowcaseView()" title="Read Portal Features &amp; Printer Guide">
-            <i class="fa-solid fa-globe"></i> Showcase
-          </button>
-          <button type="button" class="btn-ret-action" onclick="JustcardWallet.logout()" style="color:#dc2626;">
-            <i class="fa-solid fa-right-from-bracket"></i> Logout
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 4 Main Service Workspaces Grid -->
-    <div style="margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:#0f172a;">
-        🛠️ Retailer Service Studio Workspaces
-      </h3>
-      <span style="font-size:11.5px;color:#059669;font-weight:800;" id="rFreePrintNotice">⚡ Pay-Per-Print Enabled</span>
-    </div>
-
-    <div class="services-grid">
-      
-      <!-- SERVICE 1 -->
-      <div class="service-card">
-        <div class="card-top">
-          <span class="service-rate-badge rate-pvc-badge">₹5.00 / print</span>
-          <div class="service-icon pvc"><i class="fa-solid fa-id-card"></i></div>
-          <div class="service-title">Single Print PVC Studio</div>
-          <p class="service-desc">Aadhaar, PAN, Ayushman, Voter aur E-Shram card ka 1-Click auto crop &amp; exact PVC size print.</p>
-          <ul class="service-points">
-            <li><i class="fa-solid fa-check"></i> Canon &amp; Epson PVC Tray ready</li>
-            <li><i class="fa-solid fa-check"></i> Password protected PDF support</li>
-            <li><i class="fa-solid fa-check"></i> Direct WhatsApp Paste (Ctrl+V)</li>
-            <li><i class="fa-solid fa-check"></i> 85.60mm × 53.98mm physical size</li>
-          </ul>
-        </div>
-        <a href="single-pvc/index.html" class="btn-launch">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open PVC Studio
-        </a>
-      </div>
-
-      <!-- SERVICE 2 -->
-      <div class="service-card">
-        <div class="card-top">
-          <span class="service-rate-badge rate-a4-badge">₹2.00 / print</span>
-          <div class="service-icon doc"><i class="fa-solid fa-file-lines"></i></div>
-          <div class="service-title">A4 Document &amp; Xerox Studio</div>
-          <p class="service-desc">2-in-1, 4-in-1, 5-in-1 xerox formatting aur ID card front &amp; back single sheet clean print.</p>
-          <ul class="service-points">
-            <li><i class="fa-solid fa-check"></i> Instant 2-in-1 Xerox Generator</li>
-            <li><i class="fa-solid fa-check"></i> Auto Background Whitening</li>
-            <li><i class="fa-solid fa-check"></i> High Contrast Black &amp; White Boost</li>
-            <li><i class="fa-solid fa-check"></i> Direct WhatsApp Paste (Ctrl+V)</li>
-          </ul>
-        </div>
-        <a href="a4-document/index.html" class="btn-launch">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open A4 Studio
-        </a>
-      </div>
-
-      <!-- SERVICE 3 -->
-      <div class="service-card">
-        <div class="card-top">
-          <span class="service-rate-badge rate-photo-badge">₹3.00 / sheet</span>
-          <div class="service-icon photo"><i class="fa-solid fa-camera"></i></div>
-          <div class="service-title">Passport Photo Studio Pro</div>
-          <p class="service-desc">1-Click AI Photo Cutout, background color change aur 4×6 ya A4 sheet par instant multi-photo setup.</p>
-          <ul class="service-points">
-            <li><i class="fa-solid fa-check"></i> 1-Click AI Background Removal</li>
-            <li><i class="fa-solid fa-check"></i> White, Light Blue &amp; Red colors</li>
-            <li><i class="fa-solid fa-check"></i> 8 Photos (4×6) &amp; 32 Photos (A4)</li>
-            <li><i class="fa-solid fa-check"></i> Auto Cutting Border Lines</li>
-          </ul>
-        </div>
-        <a href="photo-maker/index.html" class="btn-launch">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Photo Studio
-        </a>
-      </div>
-
-      <!-- SERVICE 4 -->
-      <div class="service-card">
-        <div class="card-top">
-          <span class="service-rate-badge rate-resume-badge">₹5.00 / PDF</span>
-          <div class="service-icon resume"><i class="fa-solid fa-graduation-cap"></i></div>
-          <div class="service-title">Resume &amp; Bio-Data Maker</div>
-          <p class="service-desc">Job seekers aur matrimony ke liye professional Resume &amp; Bio-Data templates in Hindi &amp; English.</p>
-          <ul class="service-points">
-            <li><i class="fa-solid fa-check"></i> Modern Professional CV Formats</li>
-            <li><i class="fa-solid fa-check"></i> Hindi &amp; English Bio-Data</li>
-            <li><i class="fa-solid fa-check"></i> Live Real-Time Form Preview</li>
-            <li><i class="fa-solid fa-check"></i> 1-Click HD PDF Download &amp; Print</li>
-          </ul>
-        </div>
-        <a href="resume-builder/index.html" class="btn-launch">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Resume Studio
-        </a>
-      </div>
-
-      <!-- SERVICE 5 -->
-      <div class="service-card">
-        <div class="card-top">
-          <span class="service-rate-badge rate-pdf-badge">₹3.00 / PDF</span>
-          <div class="service-icon pdf" style="background:#fef2f2;color:#ef4444;border:1px solid #fee2e2;"><i class="fa-solid fa-file-pen"></i></div>
-          <div class="service-title">Online PDF Editor Studio</div>
-          <p class="service-desc">Sejda-style full PDF editing: Text, Forms, Signatures, Whiteout, Stamps, Annotations &amp; Page management.</p>
-          <ul class="service-points">
-            <li><i class="fa-solid fa-check"></i> Edit &amp; Add Live Text, Fonts &amp; Colors</li>
-            <li><i class="fa-solid fa-check"></i> Digital Signatures &amp; Government Seals</li>
-            <li><i class="fa-solid fa-check"></i> Whiteout / Redact &amp; Erase Details</li>
-            <li><i class="fa-solid fa-check"></i> Delete, Rotate, Merge &amp; Insert Pages</li>
-          </ul>
-        </div>
-        <a href="pdf-editor/index.html" class="btn-launch">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open PDF Editor
-        </a>
-      </div>
-
-    </div>
-
-    <!-- UNLIMITED SUBSCRIPTION PACKAGES SECTION (DASHBOARD) -->
-    <div style="margin-top: 36px;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
-        <div>
-          <div style="background:#f3e8ff;color:#7e22ce;padding:4px 12px;border-radius:20px;font-size:11.5px;font-weight:800;display:inline-block;margin-bottom:6px;">
-            👑 UNLIMITED MEMBERSHIP PLANS
-          </div>
-          <h3 style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;color:#0f172a;">
-            Subscription Packages (Sabhi Services Unlimited Free)
-          </h3>
-          <p style="font-size:13px;color:#64748b;">Package active rehne par aapke wallet se <b>koi charge (₹0.00)</b> nahi katega:</p>
-        </div>
-      </div>
-
-      <div class="pkg-plans-grid">
-        
-        <!-- SILVER -->
-        <div class="pkg-card">
-          <div>
-            <div class="pkg-name"><i class="fa-solid fa-medal" style="color:#94a3b8;"></i> Silver Plan</div>
-            <div class="pkg-duration">1 Month Unlimited Free</div>
-            <div class="pkg-price-wrap">
-              <span class="pkg-price-val" id="dashPriceSilver">₹299</span>
-              <small style="color:#64748b;font-size:11px;">/ 1 Month</small>
+          <div class="jcd-top-divider"></div>
+          <div class="jcd-user-wrap">
+            <button type="button" class="jcd-user-btn" onclick="toggleUserDropdown(event)">
+              <div class="jcd-avatar" id="rAvatarInitial">R</div>
+              <div class="jcd-user-meta">
+                <b id="rTopUserName">Retailer</b>
+                <span>Retailer</span>
+              </div>
+              <i class="fa-solid fa-chevron-down" style="font-size:11px;color:#64748b;"></i>
+            </button>
+            <div class="jcd-user-menu" id="jcdUserMenu">
+              <button type="button" class="jcd-menu-action" onclick="JustcardWallet.openRecharge(); closeUserDropdown();">
+                <i class="fa-solid fa-qrcode" style="color:#7c3aed;"></i> Add Money (PhonePe)
+              </button>
+              <button type="button" class="jcd-menu-action" onclick="JustcardWallet.openWalletDashboard(); closeUserDropdown();">
+                <i class="fa-solid fa-wallet" style="color:#2563eb;"></i> Wallet &amp; Plans
+              </button>
+              <button type="button" class="jcd-menu-action" onclick="toggleShowcaseView(); closeUserDropdown();">
+                <i class="fa-solid fa-globe" style="color:#059669;"></i> View Showcase
+              </button>
+              <button type="button" class="jcd-menu-action danger" onclick="JustcardWallet.logout()">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+              </button>
             </div>
-            <ul class="pkg-features">
-              <li><i class="fa-solid fa-check-circle"></i> 1 Month 100% Free Prints</li>
-              <li><i class="fa-solid fa-check-circle"></i> Single Print PVC Unlimited</li>
-              <li><i class="fa-solid fa-check-circle"></i> A4 Document Xerox Unlimited</li>
-              <li><i class="fa-solid fa-check-circle"></i> AI Photo Studio Unlimited</li>
-              <li><i class="fa-solid fa-check-circle"></i> Resume Maker Unlimited</li>
-            </ul>
           </div>
-          <button type="button" class="btn-buy-pkg" onclick="JustcardWallet.buyPackage('silver')">
-            <i class="fa-solid fa-bolt"></i> Activate Silver
-          </button>
         </div>
+      </div>
 
-        <!-- GOLD -->
-        <div class="pkg-card">
-          <div>
-            <div class="pkg-name"><i class="fa-solid fa-medal" style="color:#f59e0b;"></i> Gold Plan</div>
-            <div class="pkg-duration">3 Months Unlimited Free</div>
-            <div class="pkg-price-wrap">
-              <span class="pkg-price-val" id="dashPriceGold">₹699</span>
-              <small style="color:#64748b;font-size:11px;">/ 3 Months</small>
+      <!-- Inner Content -->
+      <div class="jcd-content">
+        <!-- Hidden status span kept for compatibility -->
+        <span id="rFreePrintNotice" style="display:none;"></span>
+
+        <!-- ROW 1: 3 KPI HERO CARDS -->
+        <div class="jcd-kpi-row">
+          <!-- Welcome Card -->
+          <div class="jcd-kpi-card jcd-kpi-welcome">
+            <div class="jcd-kpi-icon">
+              <svg viewBox="0 0 80 80" width="66" height="66" xmlns="http://www.w3.org/2000/svg">
+                <rect x="14" y="34" width="52" height="36" rx="4" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5"/>
+                <path d="M10 34 L18 16 H62 L70 34 Z" fill="#dc2626"/>
+                <path d="M10 34 Q16 42 22 34 Q28 42 34 34 Q40 42 46 34 Q52 42 58 34 Q64 42 70 34" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
+                <rect x="20" y="16" width="9" height="18" fill="#ffffff" opacity="0.9"/>
+                <rect x="38" y="16" width="9" height="18" fill="#ffffff" opacity="0.9"/>
+                <rect x="55" y="16" width="7" height="18" fill="#ffffff" opacity="0.9"/>
+                <rect x="32" y="46" width="16" height="24" rx="2" fill="#2563eb"/>
+                <circle cx="44" cy="59" r="1.8" fill="#fde047"/>
+                <rect x="19" y="46" width="9" height="11" rx="1.5" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.2"/>
+                <rect x="52" y="46" width="9" height="11" rx="1.5" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.2"/>
+                <rect x="8" y="68" width="64" height="5" rx="2.5" fill="#1e3a8a"/>
+              </svg>
             </div>
-            <ul class="pkg-features">
-              <li><i class="fa-solid fa-check-circle"></i> 3 Months 100% Free Prints</li>
-              <li><i class="fa-solid fa-check-circle"></i> All 4 Studio Services</li>
-              <li><i class="fa-solid fa-check-circle"></i> Unlimited PDF Extractions</li>
-              <li><i class="fa-solid fa-check-circle"></i> High Priority AI Cutout</li>
-            </ul>
-          </div>
-          <button type="button" class="btn-buy-pkg" onclick="JustcardWallet.buyPackage('gold')">
-            <i class="fa-solid fa-bolt"></i> Activate Gold
-          </button>
-        </div>
-
-        <!-- PLATINUM -->
-        <div class="pkg-card">
-          <div>
-            <div class="pkg-name"><i class="fa-solid fa-gem" style="color:#06b6d4;"></i> Platinum Plan</div>
-            <div class="pkg-duration">6 Months Unlimited Free</div>
-            <div class="pkg-price-wrap">
-              <span class="pkg-price-val" id="dashPricePlatinum">₹1,199</span>
-              <small style="color:#64748b;font-size:11px;">/ 6 Months</small>
+            <div class="jcd-kpi-body">
+              <div class="jcd-kpi-label">Welcome Back!</div>
+              <div class="jcd-kpi-title" id="rShopName">Retailer</div>
+              <div class="jcd-kpi-sub">Retailer ID : <b id="rUserId">USR-1001</b></div>
+              <div class="jcd-kpi-sub" style="margin-top:1px;"><i class="fa-solid fa-phone" style="color:#2563eb;font-size:10px;"></i> <span id="rMobile"></span></div>
             </div>
-            <ul class="pkg-features">
-              <li><i class="fa-solid fa-check-circle"></i> 6 Months 100% Free Prints</li>
-              <li><i class="fa-solid fa-check-circle"></i> All 4 Studio Services</li>
-              <li><i class="fa-solid fa-check-circle"></i> Bulk WhatsApp Paste</li>
-              <li><i class="fa-solid fa-check-circle"></i> Best for Busy Cyber Cafes</li>
-            </ul>
           </div>
-          <button type="button" class="btn-buy-pkg" onclick="JustcardWallet.buyPackage('platinum')">
-            <i class="fa-solid fa-bolt"></i> Activate Platinum
-          </button>
-        </div>
 
-        <!-- DIAMOND -->
-        <div class="pkg-card diamond">
-          <span class="pkg-top-tag">MOST POPULAR</span>
-          <div>
-            <div class="pkg-name"><i class="fa-solid fa-crown" style="color:#a855f7;"></i> Diamond Plan</div>
-            <div class="pkg-duration">1 Year (12 Months) Unlimited</div>
-            <div class="pkg-price-wrap">
-              <span class="pkg-price-val" id="dashPriceDiamond">₹1,999</span>
-              <small style="color:#64748b;font-size:11px;">/ 1 Full Year</small>
+          <!-- Wallet Balance Card -->
+          <div class="jcd-kpi-card jcd-kpi-wallet">
+            <div class="jcd-kpi-icon">
+              <svg viewBox="0 0 80 80" width="64" height="64" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="20" width="56" height="44" rx="10" fill="#facc15"/>
+                <rect x="10" y="20" width="56" height="14" rx="7" fill="#eab308"/>
+                <rect x="44" y="34" width="26" height="18" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+                <circle cx="54" cy="43" r="4" fill="#b45309"/>
+                <rect x="20" y="13" width="32" height="12" rx="4" fill="#38bdf8" transform="rotate(-6 20 13)"/>
+              </svg>
             </div>
-            <ul class="pkg-features">
-              <li><i class="fa-solid fa-check-circle"></i> 365 Days Unlimited Free Prints</li>
-              <li><i class="fa-solid fa-check-circle"></i> Maximum Profit &amp; Zero Worry</li>
-              <li><i class="fa-solid fa-check-circle"></i> All 4 Studios Included</li>
-              <li><i class="fa-solid fa-check-circle"></i> Priority WhatsApp Support</li>
-            </ul>
+            <div class="jcd-kpi-body">
+              <div class="jcd-kpi-label">My Wallet Balance</div>
+              <div class="jcd-kpi-val">₹ <span id="rBalance">0.00</span></div>
+              <button type="button" class="jcd-kpi-pill-btn" onclick="JustcardWallet.openRecharge()">
+                Add Money <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
           </div>
-          <button type="button" class="btn-buy-pkg" onclick="JustcardWallet.buyPackage('diamond')">
-            <i class="fa-solid fa-crown"></i> Activate Diamond (1 Year)
-          </button>
+
+          <!-- My Package Card -->
+          <div class="jcd-kpi-card jcd-kpi-package">
+            <div class="jcd-kpi-icon">
+              <svg viewBox="0 0 80 80" width="64" height="64" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 58 L16 26 L30 40 L40 16 L50 40 L64 26 L68 58 Z" fill="#fde047" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+                <rect x="14" y="56" width="52" height="9" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="1.8"/>
+                <circle cx="16" cy="24" r="4.5" fill="#fef08a"/>
+                <circle cx="40" cy="14" r="5" fill="#fef08a"/>
+                <circle cx="64" cy="24" r="4.5" fill="#fef08a"/>
+              </svg>
+            </div>
+            <div class="jcd-kpi-body">
+              <div class="jcd-kpi-label">My Package</div>
+              <div class="jcd-kpi-val" id="rPlanName" style="font-size:26px;">Pay-Per-Print</div>
+              <div class="jcd-kpi-sub" id="rPlanValidity">Upgrade for Unlimited Free Prints</div>
+              <button type="button" class="jcd-kpi-pill-btn" onclick="scrollToDashSection('dashPackagesSection')">
+                View Details <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
+        <!-- ROW 2: OUR SERVICES + RECENT TRANSACTIONS -->
+        <div class="jcd-mid-row">
+          <!-- Our Services Card -->
+          <div class="jcd-panel">
+            <div class="jcd-panel-head">
+              <div class="jcd-head-pill">
+                <span class="bolt"><i class="fa-solid fa-bolt"></i></span>
+                Our Services
+              </div>
+              <button type="button" class="jcd-head-link" onclick="toggleShowcaseView()">
+                View All Services <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+
+            <div class="jcd-svc-grid">
+              <a href="single-pvc/index.html" class="jcd-svc-tile tile-blue">
+                <span class="jcd-svc-rate rate-pvc-badge">₹5.00</span>
+                <span class="jcd-svc-ico"><i class="fa-solid fa-id-card"></i></span>
+                <span class="jcd-svc-name">PVC Print</span>
+              </a>
+              <a href="photo-maker/index.html" class="jcd-svc-tile tile-pink">
+                <span class="jcd-svc-rate rate-photo-badge">₹3.00</span>
+                <span class="jcd-svc-ico"><i class="fa-solid fa-camera"></i></span>
+                <span class="jcd-svc-name">Photo Maker</span>
+              </a>
+              <a href="resume-builder/index.html" class="jcd-svc-tile tile-green">
+                <span class="jcd-svc-rate rate-resume-badge">₹5.00</span>
+                <span class="jcd-svc-ico"><i class="fa-solid fa-file-lines"></i></span>
+                <span class="jcd-svc-name">Resume Builder</span>
+              </a>
+              <a href="a4-document/index.html" class="jcd-svc-tile tile-purple">
+                <span class="jcd-svc-rate rate-a4-badge">₹2.00</span>
+                <span class="jcd-svc-ico"><i class="fa-solid fa-file-invoice"></i></span>
+                <span class="jcd-svc-name">A4 Document</span>
+              </a>
+              <a href="pdf-editor/index.html" class="jcd-svc-tile tile-amber">
+                <span class="jcd-svc-rate rate-pdf-badge">₹3.00</span>
+                <span class="jcd-svc-ico"><i class="fa-solid fa-file-pen"></i></span>
+                <span class="jcd-svc-name">PDF Editor</span>
+              </a>
+
+              <button type="button" class="jcd-svc-tile tile-teal" onclick="showServiceSoon('PAN Card Services')">
+                <span class="jcd-svc-ico"><i class="fa-solid fa-address-card"></i></span>
+                <span class="jcd-svc-name">PAN Card Services</span>
+              </button>
+              <button type="button" class="jcd-svc-tile tile-green" onclick="showServiceSoon('Voter ID Services')">
+                <span class="jcd-svc-ico"><i class="fa-solid fa-id-badge"></i></span>
+                <span class="jcd-svc-name">Voter ID Services</span>
+              </button>
+              <button type="button" class="jcd-svc-tile tile-rose" onclick="showServiceSoon('Ration Card Services')">
+                <span class="jcd-svc-ico"><i class="fa-solid fa-wheat-awn"></i></span>
+                <span class="jcd-svc-name">Ration Card Services</span>
+              </button>
+              <button type="button" class="jcd-svc-tile tile-sky" onclick="showServiceSoon('Ayushman Card')">
+                <span class="jcd-svc-ico"><i class="fa-solid fa-heart-pulse"></i></span>
+                <span class="jcd-svc-name">Ayushman Card</span>
+              </button>
+              <button type="button" class="jcd-svc-tile tile-violet" onclick="scrollToDashSection('dashPackagesSection')">
+                <span class="jcd-svc-ico"><i class="fa-solid fa-ellipsis"></i></span>
+                <span class="jcd-svc-name">More Services</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recent Transactions Card -->
+          <div class="jcd-panel">
+            <div class="jcd-panel-head dark">
+              <div style="display:inline-flex;align-items:center;gap:8px;font-family:'Outfit',sans-serif;font-size:15.5px;font-weight:800;">
+                <i class="fa-solid fa-clock-rotate-left"></i> Recent Transactions
+              </div>
+              <button type="button" class="jcd-head-link" onclick="JustcardWallet.openWalletDashboard()">
+                View All <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+            <div class="jcd-txn-list" id="dashTxnList">
+              <div style="text-align:center;color:#94a3b8;padding:28px 10px;font-size:12.5px;font-weight:600;">
+                Loading recent transactions...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROW 3: PACKAGE INFO + PROMO BANNER + NEED HELP -->
+        <div class="jcd-bot-row">
+          <!-- Package Info -->
+          <div class="jcd-panel">
+            <div class="jcd-panel-head dark">
+              <div style="display:inline-flex;align-items:center;gap:8px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;">
+                <i class="fa-solid fa-gift" style="color:#fde047;"></i> Package Info
+              </div>
+              <button type="button" class="jcd-manage-btn" onclick="scrollToDashSection('dashPackagesSection')">
+                Manage Package <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+            <div class="jcd-pkg-body">
+              <svg class="jcd-pkg-badge-svg" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 52 L20 22 L35 36 L45 14 L55 36 L70 22 L74 52 Z" fill="#fde047" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="20" cy="20" r="4" fill="#fef08a"/>
+                <circle cx="45" cy="12" r="4.5" fill="#fef08a"/>
+                <circle cx="70" cy="20" r="4" fill="#fef08a"/>
+                <path d="M6 62 L24 54 L66 54 L84 62 L76 74 L60 66 L30 66 L14 74 Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+                <text x="45" y="65" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="900" font-size="13" fill="#fff" id="rPkgRibbonText">FREE</text>
+              </svg>
+              <div class="jcd-pkg-details">
+                <div>Package : <b id="rPkgInfoName">Pay-Per-Print</b></div>
+                <div>Validity : <b id="rPkgInfoValidity">No Expiry</b></div>
+                <div>Remaining : <b id="rPkgInfoDays">—</b></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branded Digital Services Banner -->
+          <div class="jcd-promo-banner">
+            <div class="jcd-promo-text">
+              <div class="jcd-promo-title">Justcard</div>
+              <div class="jcd-promo-sub">Digital Services</div>
+              <div class="jcd-promo-pill">One Stop Digital Solution</div>
+              <div class="jcd-promo-checks">
+                <span><i class="fa-solid fa-circle-check"></i> Print</span>
+                <span><i class="fa-solid fa-circle-check"></i> Apply</span>
+                <span><i class="fa-solid fa-circle-check"></i> Download</span>
+                <span><i class="fa-solid fa-circle-check"></i> More...</span>
+              </div>
+            </div>
+            <svg class="jcd-promo-art" viewBox="0 0 170 120" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="10" width="70" height="44" rx="6" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2" transform="rotate(-8 8 10)"/>
+              <rect x="14" y="18" width="22" height="24" rx="3" fill="#bae6fd" transform="rotate(-8 8 10)"/>
+              <rect x="42" y="20" width="28" height="5" rx="2" fill="#0284c7" transform="rotate(-8 8 10)"/>
+              <rect x="42" y="30" width="22" height="4" rx="2" fill="#38bdf8" transform="rotate(-8 8 10)"/>
+              <rect x="52" y="42" width="106" height="46" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <rect x="68" y="30" width="74" height="16" rx="3" fill="#f8fafc"/>
+              <rect x="62" y="64" width="86" height="14" rx="3" fill="#0f172a"/>
+              <path d="M68 72 H142 L152 104 H58 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect x="74" y="78" width="58" height="18" rx="3" fill="#fde047" opacity="0.85"/>
+              <circle cx="144" cy="54" r="3.5" fill="#22c55e"/>
+            </svg>
+          </div>
+
+          <!-- Need Help Card -->
+          <div class="jcd-help-card">
+            <div class="jcd-help-icon"><i class="fa-solid fa-headset"></i></div>
+            <h4>Need Help ?</h4>
+            <p>Our Support Team is always here for you.</p>
+            <button type="button" class="jcd-contact-btn" onclick="openSupportModal()">
+              <i class="fa-solid fa-paper-plane"></i> Contact Us
+            </button>
+          </div>
+        </div>
+
+        <!-- UNLIMITED SUBSCRIPTION PACKAGES SECTION (DASHBOARD) -->
+        <div class="jcd-pkg-section" id="dashPackagesSection">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:800;display:inline-block;margin-bottom:6px;">
+                <i class="fa-solid fa-crown" style="color:#f59e0b;"></i> UNLIMITED MEMBERSHIP PLANS
+              </div>
+              <h3 style="font-family:'Outfit',sans-serif;font-size:21px;font-weight:800;color:#0b2460;">
+                Subscription Packages (Sabhi Services Unlimited Free)
+              </h3>
+              <p style="font-size:12.5px;color:#64748b;">Package active rehne par aapke wallet se <b>koi charge (₹0.00)</b> nahi katega:</p>
+            </div>
+          </div>
+
+          <div class="pkg-plans-grid">
+            <!-- SILVER -->
+            <div class="pkg-card">
+              <div>
+                <div class="pkg-name"><i class="fa-solid fa-medal" style="color:#94a3b8;"></i> Silver Plan</div>
+                <div class="pkg-duration">1 Month Unlimited Free</div>
+                <div class="pkg-price-wrap">
+                  <span class="pkg-price-val" id="dashPriceSilver">₹299</span>
+                  <small style="color:#64748b;font-size:11px;">/ 1 Month</small>
+                </div>
+                <ul class="pkg-features">
+                  <li><i class="fa-solid fa-check-circle"></i> 1 Month 100% Free Prints</li>
+                  <li><i class="fa-solid fa-check-circle"></i> Single Print PVC Unlimited</li>
+                  <li><i class="fa-solid fa-check-circle"></i> A4 Document Xerox Unlimited</li>
+                  <li><i class="fa-solid fa-check-circle"></i> AI Photo Studio Unlimited</li>
+                  <li><i class="fa-solid fa-check-circle"></i> Resume Maker Unlimited</li>
+                </ul>
+              </div>
+              <button type="button" class="btn-buy-pkg" onclick="JustcardWallet.buyPackage('silver')">
+                <i class="fa-solid fa-bolt"></i> Activate Silver
+              </button>
+            </div>
+
+            <!-- GOLD -->
+            <div class="pkg-card">
+              <div>
+                <div class="pkg-name"><i class="fa-solid fa-medal" style="color:#f59e0b;"></i> Gold Plan</div>
+                <div class="pkg-duration">3 Months Unlimited Free</div>
+                <div class="pkg-price-wrap">
+                  <span class="pkg-price-val" id="dashPriceGold">₹699</span>
+                  <small style="color:#64748b;font-size:11px;">/ 3 Months</small>
+                </div>
+                <ul class="pkg-features">
+                  <li><i class="fa-solid fa-check-circle"></i> 3 Months 100% Free Prints</li>
+                  <li><i class="fa-solid fa-check-circle"></i> All Studio Services Included</li>
+                  <li><i class="fa-solid fa-check-circle"></i> Unlimited PDF Extractions</li>
+                  <li><i class="fa-solid fa-check-circle"></i> High Priority AI Cutout</li>
+                </ul>
+              </div>
+              <button type="button" class="btn-buy-pkg" onclick="JustcardWallet.buyPackage('gold')">
+                <i class="fa-solid fa-bolt"></i> Activate Gold
+              </button>
+            </div>
+
+            <!-- PLATINUM -->
+            <div class="pkg-card">
+              <div>
+                <div class="pkg-name"><i class="fa-solid fa-gem" style="color:#06b6d4;"></i> Platinum Plan</div>
+                <div class="pkg-duration">6 Months Unlimited Free</div>
+                <div class="pkg-price-wrap">
+                  <span class="pkg-price-val" id="dashPricePlatinum">₹1,199</span>
+                  <small style="color:#64748b;font-size:11px;">/ 6 Months</small>
+                </div>
+                <ul class="pkg-features">
+                  <li><i class="fa-solid fa-check-circle"></i> 6 Months 100% Free Prints</li>
+                  <li><i class="fa-solid fa-check-circle"></i> All Studio Services Included</li>
+                  <li><i class="fa-solid fa-check-circle"></i> Bulk WhatsApp Paste</li>
+                  <li><i class="fa-solid fa-check-circle"></i> Best for Busy Cyber Cafes</li>
+                </ul>
+              </div>
+              <button type="button" class="btn-buy-pkg" onclick="JustcardWallet.buyPackage('platinum')">
+                <i class="fa-solid fa-bolt"></i> Activate Platinum
+              </button>
+            </div>
+
+            <!-- DIAMOND -->
+            <div class="pkg-card diamond">
+              <span class="pkg-top-tag">MOST POPULAR</span>
+              <div>
+                <div class="pkg-name"><i class="fa-solid fa-crown" style="color:#a855f7;"></i> Diamond Plan</div>
+                <div class="pkg-duration">1 Year (12 Months) Unlimited</div>
+                <div class="pkg-price-wrap">
+                  <span class="pkg-price-val" id="dashPriceDiamond">₹1,999</span>
+                  <small style="color:#64748b;font-size:11px;">/ 1 Full Year</small>
+                </div>
+                <ul class="pkg-features">
+                  <li><i class="fa-solid fa-check-circle"></i> 365 Days Unlimited Free Prints</li>
+                  <li><i class="fa-solid fa-check-circle"></i> Maximum Profit &amp; Zero Worry</li>
+                  <li><i class="fa-solid fa-check-circle"></i> All Studios Included</li>
+                  <li><i class="fa-solid fa-check-circle"></i> Priority WhatsApp Support</li>
+                </ul>
+              </div>
+              <button type="button" class="btn-buy-pkg" onclick="JustcardWallet.buyPackage('diamond')">
+                <i class="fa-solid fa-crown"></i> Activate Diamond (1 Year)
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-
-    <!-- Dashboard Bottom Utilities & Recent Activity -->
-    <div class="dash-widgets-grid">
-      
-      <!-- Recent Passbook Transactions Mini Table -->
-      <div class="dash-card">
-        <div class="dash-card-title">
-          <span><i class="fa-solid fa-list-check" style="color:#7c3aed;"></i> Recent Passbook Transactions</span>
-          <button type="button" onclick="loadDashboardPassbook()" style="background:#f1f5f9;border:1px solid #e2e8f0;padding:4px 10px;border-radius:6px;font-size:11.5px;font-weight:750;cursor:pointer;">
-            <i class="fa-solid fa-rotate"></i> Refresh
-          </button>
-        </div>
-        <div style="overflow-x: auto;">
-          <table class="mini-txn-table">
-            <thead>
-              <tr>
-                <th>Time &amp; ID</th>
-                <th>Service / Action</th>
-                <th>Amount</th>
-                <th>Balance</th>
-              </tr>
-            </thead>
-            <tbody id="dashTxnTableBody">
-              <tr>
-                <td colspan="4" style="text-align:center;color:#94a3b8;padding:16px;">Loading transactions...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Quick Printer Setup Cheat Sheet -->
-      <div class="dash-card">
-        <div class="dash-card-title">
-          <span><i class="fa-solid fa-print" style="color:#059669;"></i> Printer Quick Setup</span>
-        </div>
-        <div style="font-size:12.5px;color:#334155;line-height:1.6;">
-          <div style="background:#f8fafc;border:1px solid #ede9fe;border-radius:10px;padding:10px;margin-bottom:10px;">
-            <b>Canon G-Series (G3010, G2020 etc.)</b>
-            <div style="color:#64748b;font-size:11.5px;">Paper Type: <b>Matte Photo Paper</b> | Quality: <b>High</b></div>
-          </div>
-          <div style="background:#f8fafc;border:1px solid #ede9fe;border-radius:10px;padding:10px;margin-bottom:10px;">
-            <b>Epson L-Series (L805, L3150, L3210 etc.)</b>
-            <div style="color:#64748b;font-size:11.5px;">Paper Type: <b>Epson Matte / Ultra Glossy</b> | Size: <b>A4 / 4×6</b></div>
-          </div>
-          <div style="background:#ecfdf5;border:1px dashed #10b981;border-radius:10px;padding:10px;font-size:11.5px;color:#065f46;">
-            <b>⚡ Need Recharge?</b> Admin ko GPay/PhonePe karein aur Mobile send karein. Balance turant add ho jayega.
-          </div>
-        </div>
-      </div>
-
-    </div>
-
   </main>
+
+  <!-- Support Contact Modal -->
+  <div class="jcd-modal-overlay" id="jcdSupportModal" onclick="if(event.target===this) closeSupportModal();">
+    <div class="jcd-modal-card">
+      <div style="background:linear-gradient(90deg,#071b4d,#0d2e7a);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;">
+        <b style="font-family:'Outfit',sans-serif;font-size:16px;"><i class="fa-solid fa-headset" style="color:#fde047;"></i> &nbsp;Retailer Support Desk</b>
+        <button type="button" onclick="closeSupportModal()" style="background:rgba(255,255,255,0.16);border:0;color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:14px;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div style="padding:20px;font-size:13.5px;color:#334155;line-height:1.6;">
+        <p style="margin-bottom:14px;">Wallet recharge, package activation ya printer setup me koi bhi help chahiye to humse sampark karein:</p>
+        <div style="background:#f3f8ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 14px;margin-bottom:10px;">
+          <b style="color:#0b2460;"><i class="fa-solid fa-bolt" style="color:#f59e0b;"></i> Instant Wallet Recharge</b>
+          <div style="font-size:12px;color:#475569;margin-top:3px;">Dashboard ke <b>Add Money</b> button se PhonePe QR scan karke recharge karein.</div>
+        </div>
+        <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px 14px;margin-bottom:16px;">
+          <b style="color:#065f46;"><i class="fa-solid fa-print"></i> Printer Setup Tip</b>
+          <div style="font-size:12px;color:#047857;margin-top:3px;">Canon G-Series: Matte Photo Paper (High) · Epson L-Series: Ultra Glossy / Matte (A4 / 4×6)</div>
+        </div>
+        <button type="button" class="jcd-contact-btn" onclick="closeSupportModal(); JustcardWallet.openRecharge();">
+          <i class="fa-solid fa-qrcode"></i> Open Add Money / Recharge
+        </button>
+      </div>
+    </div>
+  </div>
 
 
   <!-- =========================================================================
@@ -1275,8 +2371,8 @@
 
   </main>
 
-  <!-- FOOTER -->
-  <footer>
+  <!-- FOOTER (Public View Only) -->
+  <footer id="publicFooter">
     <div style="max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
       <div style="text-align:left;">
         <div style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:900;color:#0f172a;">Justcard Multi-Service Portal</div>
@@ -1344,41 +2440,88 @@
       }
     }
 
+    function toggleDashSidebar(show) {
+      const sb = document.getElementById('jcdSidebar');
+      const bd = document.getElementById('jcdBackdrop');
+      if (sb) sb.classList.toggle('open', Boolean(show));
+      if (bd) bd.classList.toggle('show', Boolean(show));
+    }
+
+    function toggleDigitalSubmenu() {
+      const btn = document.getElementById('jcdDigitalToggle');
+      const sub = document.getElementById('jcdDigitalSubmenu');
+      if (btn) btn.classList.toggle('open');
+      if (sub) sub.classList.toggle('open');
+    }
+
+    function toggleUserDropdown(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('jcdUserMenu');
+      if (menu) menu.classList.toggle('open');
+    }
+
+    function closeUserDropdown() {
+      const menu = document.getElementById('jcdUserMenu');
+      if (menu) menu.classList.remove('open');
+    }
+
+    document.addEventListener('click', closeUserDropdown);
+
+    function scrollToDashSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function openSupportModal() {
+      const m = document.getElementById('jcdSupportModal');
+      if (m) m.classList.add('open');
+    }
+
+    function closeSupportModal() {
+      const m = document.getElementById('jcdSupportModal');
+      if (m) m.classList.remove('open');
+    }
+
+    function showServiceSoon(name) {
+      alert(`${name} jaldi hi portal me add ho jayegi. Abhi PVC Print, Photo Maker, Resume Builder, A4 Document aur PDF Editor 100% live hain!`);
+    }
+
     // Load recent transactions in Retailer Dashboard
     async function loadDashboardPassbook() {
       const user = window.JustcardWallet ? window.JustcardWallet.getUser() : null;
-      const tbody = document.getElementById('dashTxnTableBody');
-      if (!tbody || !user) return;
+      const listEl = document.getElementById('dashTxnList');
+      if (!listEl || !user) return;
 
       try {
         const apiBase = (window.location.protocol === 'file:' || !window.location.origin || window.location.origin === 'null') ? 'http://localhost:3000' : '';
         const res = await fetch(`${apiBase}/api/wallet/transactions?userId=${encodeURIComponent(user.id)}`);
         const data = await res.json();
         if (data && data.transactions && data.transactions.length > 0) {
-          const list = data.transactions.slice(0, 5);
-          tbody.innerHTML = list.map(t => {
+          const list = data.transactions.slice(0, 4);
+          listEl.innerHTML = list.map(t => {
             const isDebit = t.type === 'debit';
             const isFree = t.type === 'free';
-            const sign = isDebit ? '-' : (isFree ? '' : '+');
-            const color = isDebit ? '#dc2626' : (isFree ? '#7c3aed' : '#059669');
-            const d = new Date(t.timestamp).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            const sign = isDebit ? '- ' : (isFree ? '' : '+ ');
+            const cls = isDebit ? 'debit' : (isFree ? 'free' : 'credit');
+            const ico = isDebit ? 'fa-print' : (isFree ? 'fa-crown' : 'fa-wallet');
+            const d = new Date(t.timestamp).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            const amtHtml = isFree ? 'FREE' : `${sign}₹ ${Number(t.amount || 0).toFixed(2)}`;
             return `
-              <tr>
-                <td>
-                  <div style="font-weight:700;color:#0f172a;">${d}</div>
-                  <div style="font-size:10px;color:#94a3b8;">${t.id}</div>
-                </td>
-                <td style="font-weight:750;color:#334155;">${t.service || 'Wallet Adjustment'}</td>
-                <td style="font-weight:800;color:${color};">${isFree ? '<span style="background:#f3e8ff;color:#7e22ce;padding:2px 6px;border-radius:4px;font-size:11px;">FREE (₹0.00)</span>' : `${sign}₹${Number(t.amount || 0).toFixed(2)}`}</td>
-                <td style="font-weight:750;color:#64748b;">₹${Number(t.balanceAfter || 0).toFixed(2)}</td>
-              </tr>
+              <div class="jcd-txn-row">
+                <span class="jcd-txn-ico ${cls}"><i class="fa-solid ${ico}"></i></span>
+                <div class="jcd-txn-info">
+                  <b>${t.service || (isDebit ? 'Service Charge' : 'Wallet Recharge')}</b>
+                  <small>${d}</small>
+                </div>
+                <span class="jcd-txn-amt ${cls}">${amtHtml}</span>
+              </div>
             `;
           }).join('');
         } else {
-          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:14px;">No transactions recorded yet.</td></tr>';
+          listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:28px 10px;font-size:12.5px;font-weight:600;">Abhi koi transaction nahi hai.</div>';
         }
       } catch (e) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#dc2626;padding:14px;">Could not load recent passbook.</td></tr>';
+        listEl.innerHTML = '<div style="text-align:center;color:#dc2626;padding:28px 10px;font-size:12.5px;font-weight:600;">Transactions load nahi ho paye.</div>';
       }
     }
 
@@ -1393,10 +2536,14 @@
       const dashView = document.getElementById('retailerDashboardView');
 
       if (user && !isExplicitShowcase) {
+        document.body.classList.add('jc-dash-active');
         publicView.style.display = 'none';
-        dashView.style.display = 'block';
+        dashView.style.display = 'flex';
 
-        document.getElementById('rShopName').innerText = user.shopName || 'Retailer';
+        const shopName = user.shopName || 'Retailer';
+        document.getElementById('rShopName').innerText = shopName;
+        if (document.getElementById('rTopUserName')) document.getElementById('rTopUserName').innerText = shopName;
+        if (document.getElementById('rAvatarInitial')) document.getElementById('rAvatarInitial').innerText = (shopName.trim()[0] || 'R').toUpperCase();
         document.getElementById('rMobile').innerText = user.mobile || '';
         document.getElementById('rUserId').innerText = user.id || '';
         document.getElementById('rBalance').innerText = Number(user.balance || 0).toFixed(2);
@@ -1406,23 +2553,29 @@
 
         if (isPlanActive) {
           const expStr = new Date(pkg.expiresAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-          document.getElementById('rPlanTag').style.background = '#d1fae5';
-          document.getElementById('rPlanTag').style.borderColor = '#10b981';
-          document.getElementById('rPlanTag').style.color = '#047857';
-          document.getElementById('rPlanName').innerText = `${pkg.name} (Valid till ${expStr} · ${pkg.daysRemaining}d left)`;
-          document.getElementById('rFreePrintNotice').innerText = `🎉 100% Free Prints Active (${pkg.name})`;
-          document.getElementById('rFreePrintNotice').style.color = '#7c3aed';
+          const shortName = String(pkg.name || 'Gold').replace(/\s*Plan$/i, '');
+          document.getElementById('rPlanName').innerText = shortName;
+          if (document.getElementById('rPlanValidity')) document.getElementById('rPlanValidity').innerText = `Valid Upto : ${expStr}`;
+          if (document.getElementById('rPkgRibbonText')) document.getElementById('rPkgRibbonText').textContent = shortName.toUpperCase().slice(0, 8);
+          if (document.getElementById('rPkgInfoName')) document.getElementById('rPkgInfoName').innerText = pkg.name || shortName;
+          if (document.getElementById('rPkgInfoValidity')) document.getElementById('rPkgInfoValidity').innerText = expStr;
+          if (document.getElementById('rPkgInfoDays')) document.getElementById('rPkgInfoDays').innerText = `${pkg.daysRemaining} Days`;
+          if (document.getElementById('rFreePrintNotice')) document.getElementById('rFreePrintNotice').innerText = `🎉 100% Free Prints Active (${pkg.name})`;
+          if (document.getElementById('rBellCount')) document.getElementById('rBellCount').innerText = '1';
         } else {
-          document.getElementById('rPlanTag').style.background = '#f3e8ff';
-          document.getElementById('rPlanTag').style.borderColor = '#d8b4fe';
-          document.getElementById('rPlanTag').style.color = '#7e22ce';
-          document.getElementById('rPlanName').innerText = 'Pay-Per-Print Plan';
-          document.getElementById('rFreePrintNotice').innerText = '⚡ Pay-Per-Print Enabled';
-          document.getElementById('rFreePrintNotice').style.color = '#059669';
+          document.getElementById('rPlanName').innerText = 'Pay-Per-Print';
+          if (document.getElementById('rPlanValidity')) document.getElementById('rPlanValidity').innerText = 'Upgrade for Unlimited Free Prints';
+          if (document.getElementById('rPkgRibbonText')) document.getElementById('rPkgRibbonText').textContent = 'FREE';
+          if (document.getElementById('rPkgInfoName')) document.getElementById('rPkgInfoName').innerText = 'Pay-Per-Print';
+          if (document.getElementById('rPkgInfoValidity')) document.getElementById('rPkgInfoValidity').innerText = 'No Active Plan';
+          if (document.getElementById('rPkgInfoDays')) document.getElementById('rPkgInfoDays').innerText = '—';
+          if (document.getElementById('rFreePrintNotice')) document.getElementById('rFreePrintNotice').innerText = '⚡ Pay-Per-Print Enabled';
+          if (document.getElementById('rBellCount')) document.getElementById('rBellCount').innerText = '2';
         }
 
         loadDashboardPassbook();
       } else {
+        document.body.classList.remove('jc-dash-active');
         dashView.style.display = 'none';
         publicView.style.display = 'block';
       }
