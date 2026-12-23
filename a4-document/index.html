@@ -441,6 +441,132 @@ input[type="range"] { width: 100%; accent-color: var(--p); height: 5px; border-r
   .logo-icon { width: 28px; height: 28px; font-size: 16px; }
 }
 
+/* Auto-crop toggle & status pill */
+.auto-crop-bar {
+  background: linear-gradient(135deg, #faf5ff 0%, #f5f3ff 100%);
+  border: 1.5px solid #ddd6fe;
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.05);
+}
+.auto-crop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.auto-crop-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #5b21b6;
+  cursor: pointer;
+}
+.auto-crop-sub {
+  font-size: 10.5px;
+  color: #64748b;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.jc-switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.jc-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.jc-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: #cbd5e1;
+  transition: .2s;
+  border-radius: 22px;
+}
+.jc-slider:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  bottom: 3px;
+  background: #fff;
+  transition: .2s;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.jc-switch input:checked + .jc-slider {
+  background: var(--p-gradient);
+}
+.jc-switch input:checked + .jc-slider:before {
+  transform: translateX(18px);
+}
+.btn-autocrop {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #fff;
+  font-size: 11px;
+  padding: 6px 8px;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
+}
+.btn-autocrop:hover { opacity: 0.92; }
+.btn-restore-orig {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  font-size: 11px;
+  padding: 6px 8px;
+}
+.btn-restore-orig:hover { background: #e2e8f0; color: #0f172a; }
+.doc-action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+.autocrop-status-pill {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1.5px solid #ddd6fe;
+  color: #334155;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.1);
+  max-width: 96%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.autocrop-status-pill.show { display: inline-flex; }
+.autocrop-status-pill.success { border-color: #6ee7b7; background: #ecfdf5; color: #065f46; }
+.autocrop-status-pill.info { border-color: #cbd5e1; background: #f8fafc; color: #475569; }
+.autocrop-status-pill.working { border-color: #c4b5fd; background: #f5f3ff; color: #5b21b6; }
+.autocrop-undo-btn {
+  background: #ffffff;
+  border: 1px solid currentColor;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.autocrop-undo-btn:hover { opacity: 0.8; }
+
 @media print {
   body * { visibility: hidden; }
   #printStage, #printStage * { visibility: visible; }
@@ -466,6 +592,26 @@ input[type="range"] { width: 100%; accent-color: var(--p); height: 5px; border-r
 <div class="main-layout">
   <!-- Sidebar -->
   <div class="sidebar">
+    <!-- Auto-Crop Settings -->
+    <div class="auto-crop-bar">
+      <div class="auto-crop-row">
+        <label class="auto-crop-label" for="autoCropOnUploadToggle">
+          <i class="fa-solid fa-wand-magic-sparkles" style="color:#7c3aed"></i>
+          <span>Auto-Crop on Upload</span>
+        </label>
+        <label class="jc-switch" title="Upload karte hi automatically edge detect aur border trim karein">
+          <input type="checkbox" id="autoCropOnUploadToggle" checked>
+          <span class="jc-slider"></span>
+        </label>
+      </div>
+      <select id="autoCropModeSelect" class="select-field" style="padding:6px 9px;font-size:11.5px">
+        <option value="smart" selected>✨ Smart Auto (Edge Detect + Border Trim)</option>
+        <option value="border">📄 White / Border Trim Only (PDF &amp; Scans)</option>
+        <option value="quad">📐 4-Corner Straighten (Mobile Photos)</option>
+      </select>
+      <div class="auto-crop-sub">Upload karte hi extra border hatega aur tedhi photo sidhi hogi. Original hamesha safe rehta hai.</div>
+    </div>
+
     <!-- Front Upload -->
     <div class="sec-card">
       <div class="sec-title">
@@ -480,7 +626,13 @@ input[type="range"] { width: 100%; accent-color: var(--p); height: 5px; border-r
       </label>
       <input type="file" id="frontFileInput" accept="image/*,application/pdf" style="display:none">
       
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+      <div class="doc-action-grid">
+        <button type="button" class="btn btn-autocrop" id="autoCropFrontBtn" style="display:none">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Auto Crop
+        </button>
+        <button type="button" class="btn btn-restore-orig" id="restoreFrontOrigBtn" style="display:none">
+          <i class="fa-solid fa-rotate-left"></i> Original
+        </button>
         <button type="button" class="btn btn-crop-normal" id="openFrontNormalCropBtn" style="display:none;margin-top:0">
           <i class="fa-solid fa-crop-simple"></i> ✂ Crop Front
         </button>
@@ -504,7 +656,13 @@ input[type="range"] { width: 100%; accent-color: var(--p); height: 5px; border-r
       </label>
       <input type="file" id="backFileInput" accept="image/*,application/pdf" style="display:none">
       
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+      <div class="doc-action-grid">
+        <button type="button" class="btn btn-autocrop" id="autoCropBackBtn" style="display:none">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Auto Crop
+        </button>
+        <button type="button" class="btn btn-restore-orig" id="restoreBackOrigBtn" style="display:none">
+          <i class="fa-solid fa-rotate-left"></i> Original
+        </button>
         <button type="button" class="btn btn-crop-normal" id="openBackNormalCropBtn" style="display:none;margin-top:0">
           <i class="fa-solid fa-crop-simple"></i> ✂ Crop Back
         </button>
@@ -587,6 +745,10 @@ input[type="range"] { width: 100%; accent-color: var(--p); height: 5px; border-r
 
   <!-- Workspace Preview -->
   <div class="workspace">
+    <div class="autocrop-status-pill" id="autoCropStatusBar">
+      <span id="autoCropStatusText"></span>
+      <button type="button" class="autocrop-undo-btn" id="autoCropUndoBtn" style="display:none">↺ Undo</button>
+    </div>
     <div class="a4-preview-sheet" id="a4SheetPreview">
       <div class="empty-placeholder">
         <i class="fa-solid fa-file-arrow-up" style="font-size:40px;color:#6366f1;margin-bottom:10px;display:block"></i>
@@ -734,14 +896,980 @@ let state = {
   front: null,
   frontName: '',
   frontOriginal: null,
+  frontCropInfo: null,
   back: null,
   backName: '',
   backOriginal: null,
+  backCropInfo: null,
   rotation: 0,
   filter: 'original',
   brightness: 0,
   contrast: 0
 };
+
+let lastAutoCropUndo = null;
+let autoCropStatusTimer = null;
+
+// Restore persisted Auto-Crop preferences
+(function initAutoCropPrefs() {
+  const toggleEl = document.getElementById('autoCropOnUploadToggle');
+  const modeEl = document.getElementById('autoCropModeSelect');
+  try {
+    const savedEnabled = localStorage.getItem('jc_a4_autocrop_enabled');
+    const savedMode = localStorage.getItem('jc_a4_autocrop_mode');
+    if (toggleEl && savedEnabled !== null) toggleEl.checked = savedEnabled === '1';
+    if (modeEl && savedMode && ['smart', 'border', 'quad'].includes(savedMode)) modeEl.value = savedMode;
+  } catch (e) {}
+  if (toggleEl) {
+    toggleEl.addEventListener('change', () => {
+      try { localStorage.setItem('jc_a4_autocrop_enabled', toggleEl.checked ? '1' : '0'); } catch (e) {}
+    });
+  }
+  if (modeEl) {
+    modeEl.addEventListener('change', () => {
+      try { localStorage.setItem('jc_a4_autocrop_mode', modeEl.value); } catch (e) {}
+    });
+  }
+})();
+
+function showAutoCropStatus(text, type = 'info', undoSide = null, autoHideMs = 0) {
+  const bar = document.getElementById('autoCropStatusBar');
+  const txt = document.getElementById('autoCropStatusText');
+  const undoBtn = document.getElementById('autoCropUndoBtn');
+  if (!bar || !txt || !undoBtn) return;
+
+  if (autoCropStatusTimer) {
+    clearTimeout(autoCropStatusTimer);
+    autoCropStatusTimer = null;
+  }
+
+  bar.className = 'autocrop-status-pill show ' + type;
+  txt.textContent = text;
+  if (undoSide) {
+    lastAutoCropUndo = undoSide;
+    undoBtn.style.display = 'inline-block';
+  } else {
+    lastAutoCropUndo = null;
+    undoBtn.style.display = 'none';
+  }
+
+  if (autoHideMs > 0) {
+    autoCropStatusTimer = setTimeout(() => {
+      bar.classList.remove('show');
+    }, autoHideMs);
+  }
+}
+
+function hideAutoCropStatus() {
+  const bar = document.getElementById('autoCropStatusBar');
+  if (bar) bar.classList.remove('show');
+}
+
+function restoreOriginalSide(side) {
+  if (!state[side + 'Original']) return;
+  state[side] = state[side + 'Original'];
+  state[side + 'CropInfo'] = null;
+  updateUploadUI(side);
+  renderSheet();
+  showAutoCropStatus(`↺ ${side === 'front' ? 'Front' : 'Back'} original photo restored.`, 'info', null, 3500);
+}
+
+document.getElementById('autoCropUndoBtn').onclick = () => {
+  if (lastAutoCropUndo) restoreOriginalSide(lastAutoCropUndo);
+};
+document.getElementById('restoreFrontOrigBtn').onclick = () => restoreOriginalSide('front');
+document.getElementById('restoreBackOrigBtn').onclick = () => restoreOriginalSide('back');
+document.getElementById('autoCropFrontBtn').onclick = () => jcApplyAutoCrop('front', { source: 'manual' });
+document.getElementById('autoCropBackBtn').onclick = () => jcApplyAutoCrop('back', { source: 'manual' });
+
+// ============================================================
+// SMART AUTO-CROP ENGINE (Border Trim + 4-Corner Edge Detect)
+// ============================================================
+function jcLoadImage(src) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = err => reject(err);
+    im.src = src;
+  });
+}
+
+function jcMedian(arr) {
+  if (!arr.length) return 0;
+  const copy = arr.slice().sort((a, b) => a - b);
+  const mid = copy.length >> 1;
+  return copy.length & 1 ? copy[mid] : (copy[mid - 1] + copy[mid]) * 0.5;
+}
+
+function jcColorDist(r1, g1, b1, r2, g2, b2) {
+  const dr = r1 - r2, dg = g1 - g2, db = b1 - b2;
+  return Math.sqrt(dr * dr + dg * dg + db * db);
+}
+
+function jcSideColorStats(data, w, h, sideName, thick) {
+  const rs = [], gs = [], bs = [];
+  const step = Math.max(1, Math.floor((sideName === 'top' || sideName === 'bottom' ? w : h) / 140));
+  if (sideName === 'top') {
+    for (let y = 0; y < thick; y++) {
+      for (let x = 0; x < w; x += step) {
+        const i = (y * w + x) * 4;
+        rs.push(data[i]); gs.push(data[i + 1]); bs.push(data[i + 2]);
+      }
+    }
+  } else if (sideName === 'bottom') {
+    for (let y = Math.max(0, h - thick); y < h; y++) {
+      for (let x = 0; x < w; x += step) {
+        const i = (y * w + x) * 4;
+        rs.push(data[i]); gs.push(data[i + 1]); bs.push(data[i + 2]);
+      }
+    }
+  } else if (sideName === 'left') {
+    for (let y = 0; y < h; y += step) {
+      for (let x = 0; x < thick; x++) {
+        const i = (y * w + x) * 4;
+        rs.push(data[i]); gs.push(data[i + 1]); bs.push(data[i + 2]);
+      }
+    }
+  } else {
+    for (let y = 0; y < h; y += step) {
+      for (let x = Math.max(0, w - thick); x < w; x++) {
+        const i = (y * w + x) * 4;
+        rs.push(data[i]); gs.push(data[i + 1]); bs.push(data[i + 2]);
+      }
+    }
+  }
+  const mr = jcMedian(rs), mg = jcMedian(gs), mb = jcMedian(bs);
+  const dists = [];
+  for (let k = 0; k < rs.length; k++) {
+    dists.push(jcColorDist(rs[k], gs[k], bs[k], mr, mg, mb));
+  }
+  const mad = jcMedian(dists);
+  return { r: mr, g: mg, b: mb, mad };
+}
+
+function jcDetectBorderTrim(img) {
+  const maxDim = 560;
+  const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+  const w = Math.max(16, Math.round(img.width * scale));
+  const h = Math.max(16, Math.round(img.height * scale));
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  // Fill white so transparent PNG borders trim cleanly as white
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  const data = ctx.getImageData(0, 0, w, h).data;
+
+  const thick = Math.max(2, Math.round(Math.min(w, h) * 0.018));
+  const sTop = jcSideColorStats(data, w, h, 'top', thick);
+  const sBot = jcSideColorStats(data, w, h, 'bottom', thick);
+  const sLeft = jcSideColorStats(data, w, h, 'left', thick);
+  const sRight = jcSideColorStats(data, w, h, 'right', thick);
+
+  const globalR = jcMedian([sTop.r, sBot.r, sLeft.r, sRight.r]);
+  const globalG = jcMedian([sTop.g, sBot.g, sLeft.g, sRight.g]);
+  const globalB = jcMedian([sTop.b, sBot.b, sLeft.b, sRight.b]);
+  const sides = [sTop, sBot, sLeft, sRight];
+  const medianMad = jcMedian(sides.map(s => s.mad));
+  const agreeingSides = sides.filter(s => jcColorDist(s.r, s.g, s.b, globalR, globalG, globalB) <= 28 && s.mad <= 24).length;
+  const isUniform = medianMad <= 18 && agreeingSides >= 3;
+
+  function trimRowLimit(fromTop, sideStats) {
+    if (sideStats.mad > 32) return fromTop ? 0 : h - 1;
+    const tol = Math.max(18, Math.min(48, sideStats.mad * 3.0 + 18));
+    const minCount = Math.max(2, Math.ceil(w * 0.008));
+    let streak = 0;
+    const limit = Math.floor(h * 0.44);
+    for (let step = 0; step < limit; step++) {
+      const y = fromTop ? step : h - 1 - step;
+      let diff = 0;
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        if (jcColorDist(data[i], data[i + 1], data[i + 2], sideStats.r, sideStats.g, sideStats.b) > tol) {
+          diff++;
+          if (diff >= minCount) break;
+        }
+      }
+      if (diff >= minCount) {
+        streak++;
+        if (streak >= 2) return fromTop ? Math.max(0, y - 1) : Math.min(h - 1, y + 1);
+      } else {
+        streak = 0;
+      }
+    }
+    return fromTop ? 0 : h - 1;
+  }
+
+  function trimColLimit(fromLeft, sideStats) {
+    if (sideStats.mad > 32) return fromLeft ? 0 : w - 1;
+    const tol = Math.max(18, Math.min(48, sideStats.mad * 3.0 + 18));
+    const minCount = Math.max(2, Math.ceil(h * 0.008));
+    let streak = 0;
+    const limit = Math.floor(w * 0.44);
+    for (let step = 0; step < limit; step++) {
+      const x = fromLeft ? step : w - 1 - step;
+      let diff = 0;
+      for (let y = 0; y < h; y++) {
+        const i = (y * w + x) * 4;
+        if (jcColorDist(data[i], data[i + 1], data[i + 2], sideStats.r, sideStats.g, sideStats.b) > tol) {
+          diff++;
+          if (diff >= minCount) break;
+        }
+      }
+      if (diff >= minCount) {
+        streak++;
+        if (streak >= 2) return fromLeft ? Math.max(0, x - 1) : Math.min(w - 1, x + 1);
+      } else {
+        streak = 0;
+      }
+    }
+    return fromLeft ? 0 : w - 1;
+  }
+
+  let top = trimRowLimit(true, sTop);
+  let bottom = trimRowLimit(false, sBot);
+  let left = trimColLimit(true, sLeft);
+  let right = trimColLimit(false, sRight);
+
+  if (right - left < w * 0.16 || bottom - top < h * 0.16) {
+    return { type: 'trim', significant: false, isUniform, reduction: 0 };
+  }
+
+  // Add gentle safety margin so outer text/borders never clip
+  const padX = Math.round(Math.min(18, (right - left) * 0.015));
+  const padY = Math.round(Math.min(18, (bottom - top) * 0.015));
+  left = Math.max(0, left - padX);
+  right = Math.min(w - 1, right + padX);
+  top = Math.max(0, top - padY);
+  bottom = Math.min(h - 1, bottom + padY);
+
+  const sx = img.width / w;
+  const sy = img.height / h;
+  const rect = {
+    x: Math.round(left * sx),
+    y: Math.round(top * sy),
+    w: Math.round((right - left + 1) * sx),
+    h: Math.round((bottom - top + 1) * sy)
+  };
+  rect.w = Math.min(img.width - rect.x, rect.w);
+  rect.h = Math.min(img.height - rect.y, rect.h);
+
+  const reduction = 1 - (rect.w * rect.h) / (img.width * img.height);
+  const significant = reduction >= 0.035;
+  const label = (globalR > 215 && globalG > 215 && globalB > 215) ? 'White Border' : 'Border';
+
+  return {
+    type: 'trim',
+    rect,
+    reduction,
+    isUniform,
+    significant,
+    label,
+    points: [
+      { x: rect.x, y: rect.y },
+      { x: rect.x + rect.w, y: rect.y },
+      { x: rect.x + rect.w, y: rect.y + rect.h },
+      { x: rect.x, y: rect.y + rect.h }
+    ]
+  };
+}
+
+function jcBoxBlur(src, w, h, radius = 1) {
+  const tmp = new Float32Array(w * h);
+  const out = new Float32Array(w * h);
+  const win = radius * 2 + 1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let sum = 0;
+    for (let x = -radius; x <= radius; x++) sum += src[row + Math.max(0, Math.min(w - 1, x))];
+    for (let x = 0; x < w; x++) {
+      tmp[row + x] = sum / win;
+      const xOut = Math.max(0, x - radius);
+      const xIn = Math.min(w - 1, x + radius + 1);
+      sum += src[row + xIn] - src[row + xOut];
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let sum = 0;
+    for (let y = -radius; y <= radius; y++) sum += tmp[Math.max(0, Math.min(h - 1, y)) * w + x];
+    for (let y = 0; y < h; y++) {
+      out[y * w + x] = sum / win;
+      const yOut = Math.max(0, y - radius);
+      const yIn = Math.min(h - 1, y + radius + 1);
+      sum += tmp[yIn * w + x] - tmp[yOut * w + x];
+    }
+  }
+  return out;
+}
+
+function jcComputeOtsu(values, maxVal = 255) {
+  const bins = 256;
+  const hist = new Uint32Array(bins);
+  const scale = maxVal > 0 ? 255 / maxVal : 1;
+  const n = values.length;
+  for (let i = 0; i < n; i++) {
+    const b = Math.max(0, Math.min(255, (values[i] * scale) | 0));
+    hist[b]++;
+  }
+  let totalSum = 0;
+  for (let i = 0; i < bins; i++) totalSum += i * hist[i];
+  let sumB = 0, wB = 0, maxVar = -1, thr = 128;
+  for (let i = 0; i < bins; i++) {
+    wB += hist[i];
+    if (wB === 0) continue;
+    const wF = n - wB;
+    if (wF === 0) break;
+    sumB += i * hist[i];
+    const mB = sumB / wB;
+    const mF = (totalSum - sumB) / wF;
+    const between = wB * wF * (mB - mF) * (mB - mF);
+    if (between > maxVar) {
+      maxVar = between;
+      thr = i;
+    }
+  }
+  return thr / scale;
+}
+
+function jcComputeSobel(gray, w, h) {
+  const grad = new Float32Array(w * h);
+  for (let y = 1; y < h - 1; y++) {
+    const r0 = (y - 1) * w, r1 = y * w, r2 = (y + 1) * w;
+    for (let x = 1; x < w - 1; x++) {
+      const gx = -gray[r0 + x - 1] + gray[r0 + x + 1]
+                 - 2 * gray[r1 + x - 1] + 2 * gray[r1 + x + 1]
+                 - gray[r2 + x - 1] + gray[r2 + x + 1];
+      const gy = -gray[r0 + x - 1] - 2 * gray[r0 + x] - gray[r0 + x + 1]
+                 + gray[r2 + x - 1] + 2 * gray[r2 + x] + gray[r2 + x + 1];
+      grad[r1 + x] = Math.abs(gx) + Math.abs(gy);
+    }
+  }
+  return grad;
+}
+
+function jcMorphOp(mask, w, h, radius, isDilate) {
+  const tmp = new Uint8Array(w * h);
+  const out = new Uint8Array(w * h);
+  const target = isDilate ? 1 : 0;
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      let val = isDilate ? 0 : 1;
+      const x0 = Math.max(0, x - radius), x1 = Math.min(w - 1, x + radius);
+      for (let kx = x0; kx <= x1; kx++) {
+        if (mask[row + kx] === target) { val = target; break; }
+      }
+      tmp[row + x] = val;
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    for (let y = 0; y < h; y++) {
+      let val = isDilate ? 0 : 1;
+      const y0 = Math.max(0, y - radius), y1 = Math.min(h - 1, y + radius);
+      for (let ky = y0; ky <= y1; ky++) {
+        if (tmp[ky * w + x] === target) { val = target; break; }
+      }
+      out[y * w + x] = val;
+    }
+  }
+  return out;
+}
+
+function jcMorphOpen(mask, w, h, r) {
+  return jcMorphOp(jcMorphOp(mask, w, h, r, false), w, h, r, true);
+}
+
+function jcMorphClose(mask, w, h, r) {
+  return jcMorphOp(jcMorphOp(mask, w, h, r, true), w, h, r, false);
+}
+
+function jcFloodExterior(edgeMask, w, h) {
+  const visited = new Uint8Array(w * h);
+  const queue = new Int32Array(w * h);
+  let head = 0, tail = 0;
+  function tryPush(idx) {
+    if (!visited[idx] && !edgeMask[idx]) {
+      visited[idx] = 1;
+      queue[tail++] = idx;
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    tryPush(x);
+    tryPush((h - 1) * w + x);
+  }
+  for (let y = 0; y < h; y++) {
+    tryPush(y * w);
+    tryPush(y * w + (w - 1));
+  }
+  while (head < tail) {
+    const idx = queue[head++];
+    const x = idx % w;
+    const y = (idx / w) | 0;
+    if (x > 0) tryPush(idx - 1);
+    if (x < w - 1) tryPush(idx + 1);
+    if (y > 0) tryPush(idx - w);
+    if (y < h - 1) tryPush(idx + w);
+  }
+  const fg = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) fg[i] = visited[i] ? 0 : 1;
+  return fg;
+}
+
+function jcFindLargestComponent(mask, w, h) {
+  const n = w * h;
+  const visited = new Uint8Array(n);
+  const queue = new Int32Array(n);
+  const borderTotal = 2 * w + 2 * h - 4;
+  let best = null;
+
+  for (let i = 0; i < n; i++) {
+    if (!mask[i] || visited[i]) continue;
+    let head = 0, tail = 0;
+    visited[i] = 1;
+    queue[tail++] = i;
+    let minX = w, minY = h, maxX = 0, maxY = 0, borderCount = 0;
+    const boundary = [];
+
+    while (head < tail) {
+      const idx = queue[head++];
+      const x = idx % w;
+      const y = (idx / w) | 0;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      const onEdge = x === 0 || x === w - 1 || y === 0 || y === h - 1;
+      if (onEdge) borderCount++;
+
+      let isBound = onEdge;
+      if (x > 0) {
+        if (!mask[idx - 1]) isBound = true;
+        else if (!visited[idx - 1]) { visited[idx - 1] = 1; queue[tail++] = idx - 1; }
+      }
+      if (x < w - 1) {
+        if (!mask[idx + 1]) isBound = true;
+        else if (!visited[idx + 1]) { visited[idx + 1] = 1; queue[tail++] = idx + 1; }
+      }
+      if (y > 0) {
+        if (!mask[idx - w]) isBound = true;
+        else if (!visited[idx - w]) { visited[idx - w] = 1; queue[tail++] = idx - w; }
+      }
+      if (y < h - 1) {
+        if (!mask[idx + w]) isBound = true;
+        else if (!visited[idx + w]) { visited[idx + w] = 1; queue[tail++] = idx + w; }
+      }
+      if (isBound) boundary.push({ x, y });
+    }
+
+    const area = tail;
+    const areaRatio = area / n;
+    const borderTouchRatio = borderCount / Math.max(1, borderTotal);
+    if (areaRatio < 0.11 || areaRatio > 0.96 || borderTouchRatio > 0.78) continue;
+
+    if (!best || area > best.area) {
+      best = { area, areaRatio, borderTouchRatio, minX, minY, maxX, maxY, boundary };
+    }
+  }
+  return best;
+}
+
+function jcCross(o, a, b) {
+  return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+}
+
+function jcConvexHull(pts) {
+  if (pts.length <= 3) return pts.slice();
+  const sorted = pts.slice().sort((a, b) => a.x === b.x ? a.y - b.y : a.x - b.x);
+  const lower = [];
+  for (let i = 0; i < sorted.length; i++) {
+    while (lower.length >= 2 && jcCross(lower[lower.length - 2], lower[lower.length - 1], sorted[i]) <= 0) lower.pop();
+    lower.push(sorted[i]);
+  }
+  const upper = [];
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    while (upper.length >= 2 && jcCross(upper[upper.length - 2], upper[upper.length - 1], sorted[i]) <= 0) upper.pop();
+    upper.push(sorted[i]);
+  }
+  lower.pop();
+  upper.pop();
+  return lower.concat(upper);
+}
+
+function jcPolygonArea(pts) {
+  let sum = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    sum += a.x * b.y - b.x * a.y;
+  }
+  return Math.abs(sum) * 0.5;
+}
+
+function jcSimplifyToQuad(hull) {
+  if (!hull || hull.length < 4) return null;
+  const poly = hull.slice();
+  while (poly.length > 4) {
+    let minArea = Infinity;
+    let removeIdx = 0;
+    const len = poly.length;
+    for (let i = 0; i < len; i++) {
+      const prev = poly[(i - 1 + len) % len];
+      const curr = poly[i];
+      const next = poly[(i + 1) % len];
+      const area = Math.abs(jcCross(prev, curr, next)) * 0.5;
+      if (area < minArea) {
+        minArea = area;
+        removeIdx = i;
+      }
+    }
+    poly.splice(removeIdx, 1);
+  }
+  return poly;
+}
+
+function jcOrderQuad(pts) {
+  if (!pts || pts.length !== 4) return null;
+  let tl = 0, tr = 0, br = 0, bl = 0;
+  let minSum = Infinity, maxSum = -Infinity, maxDiff = -Infinity, minDiff = Infinity;
+  for (let i = 0; i < 4; i++) {
+    const s = pts[i].x + pts[i].y;
+    const d = pts[i].x - pts[i].y;
+    if (s < minSum) { minSum = s; tl = i; }
+    if (s > maxSum) { maxSum = s; br = i; }
+    if (d > maxDiff) { maxDiff = d; tr = i; }
+    if (d < minDiff) { minDiff = d; bl = i; }
+  }
+  if (new Set([tl, tr, br, bl]).size === 4) {
+    return [pts[tl], pts[tr], pts[br], pts[bl]];
+  }
+  // Angle-based fallback for extreme rotations
+  const cx = (pts[0].x + pts[1].x + pts[2].x + pts[3].x) * 0.25;
+  const cy = (pts[0].y + pts[1].y + pts[2].y + pts[3].y) * 0.25;
+  const sorted = pts.slice().sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+  let start = 0, bestS = Infinity;
+  for (let i = 0; i < 4; i++) {
+    const s = sorted[i].x + sorted[i].y;
+    if (s < bestS) { bestS = s; start = i; }
+  }
+  return [
+    sorted[start],
+    sorted[(start + 1) % 4],
+    sorted[(start + 2) % 4],
+    sorted[(start + 3) % 4]
+  ];
+}
+
+function jcEvaluateQuad(rawQuad, compArea, grad, data, w, h) {
+  const quad = jcOrderQuad(rawQuad);
+  if (!quad) return null;
+
+  const quadArea = jcPolygonArea(quad);
+  const imgArea = w * h;
+  const areaRatio = quadArea / imgArea;
+  if (areaRatio < 0.12 || areaRatio > 0.96) return null;
+
+  const fillRatio = compArea / Math.max(1, quadArea);
+  if (fillRatio < 0.68 || fillRatio > 1.25) return null;
+
+  // Check convexity and interior angles
+  let angleDevSum = 0;
+  let maxSkewDeg = 0;
+  for (let i = 0; i < 4; i++) {
+    const pPrev = quad[(i + 3) % 4];
+    const pCurr = quad[i];
+    const pNext = quad[(i + 1) % 4];
+    const v1x = pPrev.x - pCurr.x, v1y = pPrev.y - pCurr.y;
+    const v2x = pNext.x - pCurr.x, v2y = pNext.y - pCurr.y;
+    const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+    if (l1 < 8 || l2 < 8) return null;
+    const cosA = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (l1 * l2)));
+    const deg = (Math.acos(cosA) * 180) / Math.PI;
+    if (deg < 42 || deg > 138) return null;
+    angleDevSum += Math.abs(90 - deg);
+
+    // Edge deviation from horizontal/vertical
+    const ex = pNext.x - pCurr.x, ey = pNext.y - pCurr.y;
+    const eAng = Math.abs((Math.atan2(ey, ex) * 180) / Math.PI);
+    const dev = Math.min(
+      Math.abs(eAng - 0),
+      Math.abs(eAng - 90),
+      Math.abs(eAng - 180)
+    );
+    if (dev > maxSkewDeg) maxSkewDeg = dev;
+  }
+
+  // Opposite side ratio sanity check
+  const topW = Math.hypot(quad[1].x - quad[0].x, quad[1].y - quad[0].y);
+  const botW = Math.hypot(quad[2].x - quad[3].x, quad[2].y - quad[3].y);
+  const leftH = Math.hypot(quad[3].x - quad[0].x, quad[3].y - quad[0].y);
+  const rightH = Math.hypot(quad[2].x - quad[1].x, quad[2].y - quad[1].y);
+  if (Math.min(topW, botW) / Math.max(topW, botW) < 0.35) return null;
+  if (Math.min(leftH, rightH) / Math.max(leftH, rightH) < 0.35) return null;
+
+  // Measure Sobel gradient support & inside-vs-outside color contrast along the 4 edges
+  const cx = (quad[0].x + quad[1].x + quad[2].x + quad[3].x) * 0.25;
+  const cy = (quad[0].y + quad[1].y + quad[2].y + quad[3].y) * 0.25;
+  let gradSum = 0, contrastSum = 0, samples = 0, borderEdgeCount = 0;
+
+  for (let i = 0; i < 4; i++) {
+    const a = quad[i], b = quad[(i + 1) % 4];
+    const edx = b.x - a.x, edy = b.y - a.y;
+    const elen = Math.hypot(edx, edy);
+    let nx = -edy / elen, ny = edx / elen;
+    const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+    // Point normal inward toward quad centroid
+    if (nx * (cx - mx) + ny * (cy - my) < 0) { nx = -nx; ny = -ny; }
+
+    for (let s = 2; s <= 18; s++) {
+      const t = s / 20;
+      const px = a.x + edx * t;
+      const py = a.y + edy * t;
+      if (px <= 2 || px >= w - 3 || py <= 2 || py >= h - 3) {
+        borderEdgeCount++;
+        continue;
+      }
+      let bestG = 0;
+      for (let k = -2; k <= 2; k++) {
+        const sx = Math.max(0, Math.min(w - 1, Math.round(px + nx * k)));
+        const sy = Math.max(0, Math.min(h - 1, Math.round(py + ny * k)));
+        const g = grad[sy * w + sx];
+        if (g > bestG) bestG = g;
+      }
+      gradSum += bestG;
+
+      const ix = Math.max(0, Math.min(w - 1, Math.round(px + nx * 5)));
+      const iy = Math.max(0, Math.min(h - 1, Math.round(py + ny * 5)));
+      const ox = Math.max(0, Math.min(w - 1, Math.round(px - nx * 5)));
+      const oy = Math.max(0, Math.min(h - 1, Math.round(py - ny * 5)));
+      const ii = (iy * w + ix) * 4;
+      const oi = (oy * w + ox) * 4;
+      contrastSum += jcColorDist(data[ii], data[ii + 1], data[ii + 2], data[oi], data[oi + 1], data[oi + 2]);
+      samples++;
+    }
+  }
+
+  const avgGrad = samples > 0 ? gradSum / samples : 0;
+  const avgContrast = samples > 0 ? contrastSum / samples : 0;
+  const gradScore = Math.min(1, avgGrad / 150);
+  const contrastScore = Math.min(1, avgContrast / 95);
+  const angleScore = Math.max(0, 1 - angleDevSum / 140);
+  const rectScore = Math.max(0, Math.min(1, (fillRatio - 0.65) / 0.30));
+  const areaScore = areaRatio >= 0.20 && areaRatio <= 0.90 ? 1 : 0.72;
+  const edgePenalty = borderEdgeCount > 45 ? 0.78 : 1.0;
+
+  const score = (
+    rectScore * 0.30 +
+    gradScore * 0.26 +
+    contrastScore * 0.22 +
+    angleScore * 0.14 +
+    areaScore * 0.08
+  ) * edgePenalty;
+
+  const minX = Math.min(...quad.map(p => p.x));
+  const maxX = Math.max(...quad.map(p => p.x));
+  const minY = Math.min(...quad.map(p => p.y));
+  const maxY = Math.max(...quad.map(p => p.y));
+  const reduction = 1 - areaRatio;
+
+  return {
+    type: 'quad',
+    points: quad,
+    rect: { x: minX, y: minY, w: maxX - minX, h: maxY - minY },
+    fillRatio,
+    areaRatio,
+    reduction,
+    skewDeg: maxSkewDeg,
+    avgGrad,
+    avgContrast,
+    score
+  };
+}
+
+function jcExpandQuad(pts, factor, imgW, imgH) {
+  const cx = (pts[0].x + pts[1].x + pts[2].x + pts[3].x) * 0.25;
+  const cy = (pts[0].y + pts[1].y + pts[2].y + pts[3].y) * 0.25;
+  return pts.map(p => ({
+    x: Math.max(0, Math.min(imgW, cx + (p.x - cx) * (1 + factor))),
+    y: Math.max(0, Math.min(imgH, cy + (p.y - cy) * (1 + factor)))
+  }));
+}
+
+function jcSmartDetectDocument(img, mode = 'smart') {
+  if (!img || !img.width || !img.height) return { type: 'none' };
+
+  // 1. Always run fast border/white trim analysis first
+  const trim = jcDetectBorderTrim(img);
+  if (mode === 'border') {
+    return trim.significant ? trim : { type: 'none', trim };
+  }
+
+  // 2. Run multi-pipeline 4-corner quad detection on downscaled copy
+  const maxDim = 220;
+  const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+  const w = Math.max(24, Math.round(img.width * scale));
+  const h = Math.max(24, Math.round(img.height * scale));
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  const data = ctx.getImageData(0, 0, w, h).data;
+
+  const n = w * h;
+  const gray = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const p = i * 4;
+    gray[i] = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+  }
+  const blurGray = jcBoxBlur(gray, w, h, 2);
+  const grad = jcComputeSobel(blurGray, w, h);
+
+  // Outer border reference color for border-diff pipeline
+  const thick = Math.max(2, Math.round(Math.min(w, h) * 0.03));
+  const brR = [], brG = [], brB = [];
+  for (let x = 0; x < w; x += 2) {
+    for (let y = 0; y < thick; y++) {
+      const i1 = (y * w + x) * 4;
+      const i2 = ((h - 1 - y) * w + x) * 4;
+      brR.push(data[i1], data[i2]); brG.push(data[i1 + 1], data[i2 + 1]); brB.push(data[i1 + 2], data[i2 + 2]);
+    }
+  }
+  for (let y = 0; y < h; y += 2) {
+    for (let x = 0; x < thick; x++) {
+      const i1 = (y * w + x) * 4;
+      const i2 = (y * w + (w - 1 - x)) * 4;
+      brR.push(data[i1], data[i2]); brG.push(data[i1 + 1], data[i2 + 1]); brB.push(data[i1 + 2], data[i2 + 2]);
+    }
+  }
+  const bgR = jcMedian(brR), bgG = jcMedian(brG), bgB = jcMedian(brB);
+
+  const candidates = [];
+  function testMask(mask, sourceName) {
+    const comp = jcFindLargestComponent(mask, w, h);
+    if (!comp || comp.boundary.length < 12) return;
+    const hull = jcConvexHull(comp.boundary);
+    const rawQuad = jcSimplifyToQuad(hull);
+    const ev = jcEvaluateQuad(rawQuad, comp.area, grad, data, w, h);
+    if (ev) {
+      ev.source = sourceName;
+      candidates.push(ev);
+    }
+  }
+
+  // Pipeline A: Border-color distance (works for any color table/bedsheet vs paper/card)
+  {
+    const dists = new Float32Array(n);
+    let maxD = 1;
+    for (let i = 0; i < n; i++) {
+      const p = i * 4;
+      const d = jcColorDist(data[p], data[p + 1], data[p + 2], bgR, bgG, bgB);
+      dists[i] = d;
+      if (d > maxD) maxD = d;
+    }
+    const otsuD = jcComputeOtsu(dists, maxD);
+    const thr = Math.max(26, Math.min(115, otsuD));
+    const mask = new Uint8Array(n);
+    for (let i = 0; i < n; i++) mask[i] = dists[i] >= thr ? 1 : 0;
+    testMask(jcMorphClose(jcMorphOpen(mask, w, h, 1), w, h, 2), 'borderDiff');
+  }
+
+  // Pipeline B: Otsu bright foreground (white paper/card on dark surface)
+  {
+    const otsuG = jcComputeOtsu(blurGray, 255);
+    const mask = new Uint8Array(n);
+    for (let i = 0; i < n; i++) mask[i] = blurGray[i] >= otsuG ? 1 : 0;
+    testMask(jcMorphClose(jcMorphOpen(mask, w, h, 1), w, h, 2), 'otsuBright');
+  }
+
+  // Pipeline C: Otsu dark foreground (colored/dark ID card on white desk)
+  {
+    const otsuG = jcComputeOtsu(blurGray, 255);
+    const mask = new Uint8Array(n);
+    for (let i = 0; i < n; i++) mask[i] = blurGray[i] <= otsuG ? 1 : 0;
+    testMask(jcMorphClose(jcMorphOpen(mask, w, h, 1), w, h, 2), 'otsuDark');
+  }
+
+  // Pipeline D: Sobel edge closure + exterior flood fill (low contrast backgrounds)
+  {
+    let maxG = 1;
+    for (let i = 0; i < n; i++) if (grad[i] > maxG) maxG = grad[i];
+    const otsuEdge = jcComputeOtsu(grad, maxG);
+    const eThr = Math.max(38, Math.min(140, otsuEdge * 0.92));
+    const edgeMask = new Uint8Array(n);
+    for (let i = 0; i < n; i++) edgeMask[i] = grad[i] >= eThr ? 1 : 0;
+    const closedEdges = jcMorphOp(edgeMask, w, h, 2, true);
+    const fg = jcFloodExterior(closedEdges, w, h);
+    // Erode back the dilation radius so corners sit tightly on the true document edge
+    testMask(jcMorphOp(fg, w, h, 2, false), 'edgeClose');
+  }
+
+  // Slight precision preference for region masks over dilated edge masks when scores tie
+  candidates.forEach(c => {
+    if (c.source === 'borderDiff' || c.source === 'otsuBright' || c.source === 'otsuDark') {
+      c.score += 0.03;
+    }
+  });
+  candidates.sort((a, b) => b.score - a.score);
+  let bestQuad = null;
+  if (candidates[0]) {
+    const raw = candidates[0];
+    const sx = img.width / w;
+    const sy = img.height / h;
+    const scaledPts = raw.points.map(p => ({ x: p.x * sx, y: p.y * sy }));
+    const expandedPts = jcExpandQuad(scaledPts, 0.008, img.width, img.height);
+    const minX = Math.max(0, Math.min(...expandedPts.map(p => p.x)));
+    const maxX = Math.min(img.width, Math.max(...expandedPts.map(p => p.x)));
+    const minY = Math.max(0, Math.min(...expandedPts.map(p => p.y)));
+    const maxY = Math.min(img.height, Math.max(...expandedPts.map(p => p.y)));
+    bestQuad = {
+      type: 'quad',
+      points: expandedPts,
+      rect: { x: Math.round(minX), y: Math.round(minY), w: Math.round(maxX - minX), h: Math.round(maxY - minY) },
+      skewDeg: raw.skewDeg,
+      fillRatio: raw.fillRatio,
+      reduction: raw.reduction,
+      score: raw.score,
+      source: raw.source,
+      label: '4-Corner Edge Detect'
+    };
+  }
+
+  if (mode === 'quad') {
+    if (bestQuad && bestQuad.score >= 0.42 && (bestQuad.reduction >= 0.09 || bestQuad.skewDeg >= 1.8)) {
+      return bestQuad;
+    }
+    return trim.significant ? trim : { type: 'none', bestQuad, trim };
+  }
+
+  // Smart Auto decision:
+  // Avoid warping straight full-bleed pages whose borders are already tight
+  const quadIsTilted = bestQuad && bestQuad.skewDeg >= 1.8 && bestQuad.score >= 0.60;
+  const quadIsRealCrop = bestQuad && bestQuad.score >= 0.48 && (bestQuad.reduction >= 0.10 || bestQuad.skewDeg >= 2.2);
+
+  // If image has uniform digital/white borders and isn't noticeably tilted, use razor-sharp border trim
+  if (trim.isUniform && trim.significant && !quadIsTilted) {
+    return trim;
+  }
+  // If strong 4-corner photo document detected with noticeable crop or tilt, perspective-straighten it
+  if (quadIsRealCrop) {
+    return bestQuad;
+  }
+  // Fallback to border trim if meaningful
+  if (trim.significant) {
+    return trim;
+  }
+  return { type: 'none', bestQuad, trim };
+}
+
+function jcCropRectToDataUrl(img, rect) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(10, Math.round(rect.w));
+  c.height = Math.max(10, Math.round(rect.h));
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, rect.x, rect.y, rect.w, rect.h, 0, 0, c.width, c.height);
+  return c.toDataURL('image/png');
+}
+
+function jcCalcQuadOutputSize(pts, maxOut = 2600) {
+  const topW = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+  const botW = Math.hypot(pts[2].x - pts[3].x, pts[2].y - pts[3].y);
+  const leftH = Math.hypot(pts[3].x - pts[0].x, pts[3].y - pts[0].y);
+  const rightH = Math.hypot(pts[2].x - pts[1].x, pts[2].y - pts[1].y);
+  let targetW = Math.max(10, Math.round(Math.max(topW, botW)));
+  let targetH = Math.max(10, Math.round(Math.max(leftH, rightH)));
+  const scale = Math.min(1, maxOut / Math.max(targetW, targetH));
+  return {
+    w: Math.max(10, Math.round(targetW * scale)),
+    h: Math.max(10, Math.round(targetH * scale))
+  };
+}
+
+function jcSolveLinearSystem(A, b) {
+  const n = b.length;
+  const M = A.map((row, i) => row.concat([b[i]]));
+  for (let col = 0; col < n; col++) {
+    let pivot = col;
+    let maxAbs = Math.abs(M[col][col]);
+    for (let r = col + 1; r < n; r++) {
+      const v = Math.abs(M[r][col]);
+      if (v > maxAbs) { maxAbs = v; pivot = r; }
+    }
+    if (maxAbs < 1e-10) return null;
+    if (pivot !== col) {
+      const tmp = M[col]; M[col] = M[pivot]; M[pivot] = tmp;
+    }
+    const pivVal = M[col][col];
+    for (let j = col; j <= n; j++) M[col][j] /= pivVal;
+    for (let r = 0; r < n; r++) {
+      if (r === col) continue;
+      const factor = M[r][col];
+      for (let j = col; j <= n; j++) M[r][j] -= factor * M[col][j];
+    }
+  }
+  return M.map(row => row[n]);
+}
+
+function jcComputeHomography(srcPts, dstPts) {
+  const A = [];
+  const b = [];
+  for (let i = 0; i < 4; i++) {
+    const sx = srcPts[i].x, sy = srcPts[i].y;
+    const dx = dstPts[i].x, dy = dstPts[i].y;
+    A.push([sx, sy, 1, 0, 0, 0, -dx * sx, -dx * sy]);
+    b.push(dx);
+    A.push([0, 0, 0, sx, sy, 1, -dy * sx, -dy * sy]);
+    b.push(dy);
+  }
+  const h = jcSolveLinearSystem(A, b);
+  if (!h) return null;
+  return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+}
+
+async function jcApplyAutoCrop(side, opts = {}) {
+  const origSrc = state[side + 'Original'];
+  if (!origSrc) return;
+  const mode = document.getElementById('autoCropModeSelect')?.value || 'smart';
+  const sideLabel = side === 'front' ? 'Front' : 'Back';
+
+  showAutoCropStatus(`⏳ ${sideLabel} document detect ho raha hai...`, 'working');
+  await new Promise(r => setTimeout(r, 20)); // allow UI repaint
+
+  try {
+    const img = await jcLoadImage(origSrc);
+    const res = jcSmartDetectDocument(img, mode);
+
+    if (res.type === 'quad' && res.points) {
+      const sz = jcCalcQuadOutputSize(res.points, 2600);
+      state[side] = warpPerspective(img, res.points, sz.w, sz.h);
+      state[side + 'CropInfo'] = 'quad';
+      updateUploadUI(side);
+      renderSheet();
+      const pct = Math.max(0, Math.round((res.reduction || 0) * 100));
+      const tiltInfo = res.skewDeg >= 2 ? ` • ${res.skewDeg.toFixed(1)}° Straightened` : '';
+      showAutoCropStatus(`✨ ${sideLabel} Auto-Cropped (4-Corner${tiltInfo}${pct >= 3 ? ` • ${pct}% extra removed` : ''})`, 'success', side);
+    } else if (res.type === 'trim' && res.rect) {
+      state[side] = jcCropRectToDataUrl(img, res.rect);
+      state[side + 'CropInfo'] = 'trim';
+      updateUploadUI(side);
+      renderSheet();
+      const pct = Math.max(1, Math.round((res.reduction || 0) * 100));
+      showAutoCropStatus(`✨ ${sideLabel} Auto-Trimmed (${res.label} • ${pct}% extra removed)`, 'success', side);
+    } else {
+      updateUploadUI(side);
+      renderSheet();
+      const msg = opts.source === 'manual'
+        ? `ℹ️ ${sideLabel} already well-cropped hai. Zarurat ho toh ✂ Crop ya 📐 4-Corner se adjust karein.`
+        : `ℹ️ ${sideLabel} already well-framed hai — original rakha gaya.`;
+      showAutoCropStatus(msg, 'info', null, 4500);
+    }
+  } catch (err) {
+    console.error('Auto-crop error:', err);
+    showAutoCropStatus(`ℹ️ Auto-crop skip hua — original rakha gaya.`, 'info', null, 3500);
+  }
+}
 
 // PDF.js loader
 let pdfjsLib = null;
@@ -771,6 +1899,7 @@ async function processFile(file, side) {
       const data = c.toDataURL('image/png');
       state[side] = data;
       state[side + 'Original'] = data;
+      state[side + 'CropInfo'] = null;
       state[side + 'Name'] = file.name;
     } catch (err) {
       console.error(err);
@@ -783,6 +1912,7 @@ async function processFile(file, side) {
       r.onload = e => {
         state[side] = e.target.result;
         state[side + 'Original'] = e.target.result;
+        state[side + 'CropInfo'] = null;
         state[side + 'Name'] = file.name || (side + '_image.png');
         resolve();
       };
@@ -792,6 +1922,11 @@ async function processFile(file, side) {
 
   updateUploadUI(side);
   renderSheet();
+
+  const autoEnabled = document.getElementById('autoCropOnUploadToggle')?.checked;
+  if (autoEnabled) {
+    await jcApplyAutoCrop(side, { source: 'upload' });
+  }
 }
 
 function updateUploadUI(side) {
@@ -799,19 +1934,30 @@ function updateUploadUI(side) {
   const nameEl = document.getElementById(isFront ? 'frontFileName' : 'backFileName');
   const labelEl = document.getElementById(isFront ? 'frontLabelText' : 'backLabelText');
   const clearEl = document.getElementById(isFront ? 'clearFrontBtn' : 'clearBackBtn');
+  const autoCropBtn = document.getElementById(isFront ? 'autoCropFrontBtn' : 'autoCropBackBtn');
+  const restoreBtn = document.getElementById(isFront ? 'restoreFrontOrigBtn' : 'restoreBackOrigBtn');
   const normalCropBtn = document.getElementById(isFront ? 'openFrontNormalCropBtn' : 'openBackNormalCropBtn');
   const skewBtn = document.getElementById(isFront ? 'openFrontPerspectiveBtn' : 'openBackPerspectiveBtn');
 
   if (state[side]) {
-    nameEl.textContent = '✓ ' + state[side + 'Name'];
+    const tag = state[side + 'CropInfo'] === 'quad' ? ' (Auto-Straightened)'
+              : state[side + 'CropInfo'] === 'trim' ? ' (Auto-Trimmed)'
+              : state[side + 'CropInfo'] === 'manual' ? ' (Cropped)' : '';
+    nameEl.textContent = '✓ ' + state[side + 'Name'] + tag;
     labelEl.textContent = 'Change ' + (isFront ? 'Front' : 'Back') + ' File';
     clearEl.style.display = 'inline-block';
+    if (autoCropBtn) autoCropBtn.style.display = 'inline-flex';
+    if (restoreBtn) {
+      restoreBtn.style.display = (state[side + 'CropInfo'] && state[side + 'Original']) ? 'inline-flex' : 'none';
+    }
     normalCropBtn.style.display = 'inline-flex';
     skewBtn.style.display = 'inline-flex';
   } else {
     nameEl.textContent = '';
     labelEl.textContent = isFront ? 'Click or Drag Front Photo / PDF' : 'Click or Drag Back Photo / PDF';
     clearEl.style.display = 'none';
+    if (autoCropBtn) autoCropBtn.style.display = 'none';
+    if (restoreBtn) restoreBtn.style.display = 'none';
     normalCropBtn.style.display = 'none';
     skewBtn.style.display = 'none';
   }
@@ -891,8 +2037,10 @@ document.getElementById('clearFrontBtn').onclick = e => {
   e.preventDefault();
   state.front = null;
   state.frontOriginal = null;
+  state.frontCropInfo = null;
   state.frontName = '';
   document.getElementById('frontFileInput').value = '';
+  if (!state.back) hideAutoCropStatus();
   updateUploadUI('front');
   renderSheet();
 };
@@ -901,8 +2049,10 @@ document.getElementById('clearBackBtn').onclick = e => {
   e.preventDefault();
   state.back = null;
   state.backOriginal = null;
+  state.backCropInfo = null;
   state.backName = '';
   document.getElementById('backFileInput').value = '';
+  if (!state.front) hideAutoCropStatus();
   updateUploadUI('back');
   renderSheet();
 };
@@ -910,14 +2060,17 @@ document.getElementById('clearBackBtn').onclick = e => {
 document.getElementById('resetBtn').onclick = () => {
   state.front = null;
   state.frontOriginal = null;
+  state.frontCropInfo = null;
   state.frontName = '';
   state.back = null;
   state.backOriginal = null;
+  state.backCropInfo = null;
   state.backName = '';
   state.rotation = 0;
   state.filter = 'original';
   state.brightness = 0;
   state.contrast = 0;
+  hideAutoCropStatus();
   document.getElementById('frontFileInput').value = '';
   document.getElementById('backFileInput').value = '';
   document.getElementById('brightRange').value = 0;
@@ -1202,9 +2355,22 @@ function autoDetectNormalCrop(showMsg = true) {
 
   const W = pvcCanvas.width, H = pvcCanvas.height;
   const boxes = [];
-  function addBox(x, y, w, h) {
+  function addBox(x, y, w, h, tag) {
     if (w < 20 || h < 15) return;
-    boxes.push({ x, y, w, h });
+    boxes.push({ x, y, w, h, tag: tag || '' });
+  }
+
+  // Real smart edge + border auto-detection first
+  let detectedFound = false;
+  try {
+    const det = jcSmartDetectDocument(im, 'smart');
+    if (det && det.rect && (det.type === 'quad' || det.type === 'trim')) {
+      const sx = W / im.width, sy = H / im.height;
+      addBox(det.rect.x * sx, det.rect.y * sy, det.rect.w * sx, det.rect.h * sy, '✨ Auto Detected');
+      detectedFound = true;
+    }
+  } catch (e) {
+    console.warn('Normal crop auto detect fallback:', e);
   }
 
   let w = W * 0.72, h = w / PVC_RATIO;
@@ -1222,22 +2388,27 @@ function autoDetectNormalCrop(showMsg = true) {
     addBox((W - w3) / 2, H - H * 0.05 - h3, w3, h3);
   }
 
-  if (boxes[0]) normRect = boxes[0];
+  if (boxes[0]) normRect = { x: boxes[0].x, y: boxes[0].y, w: boxes[0].w, h: boxes[0].h };
   drawNormalCropEditor();
 
   const listEl = document.getElementById('pvcCandidateList');
   listEl.innerHTML = boxes.map((b, i) => `
-    <div class="crop-candidate-thumb" data-cand="${i}">
+    <div class="crop-candidate-thumb" data-cand="${i}" title="${b.tag || 'Preset box'}">
       <img src="${candidateThumbData(b)}">
     </div>
   `).join('');
 
   document.querySelectorAll('#pvcCandidateList .crop-candidate-thumb').forEach(el => {
     el.onclick = () => {
-      normRect = boxes[Number(el.dataset.cand)];
+      const b = boxes[Number(el.dataset.cand)];
+      normRect = { x: b.x, y: b.y, w: b.w, h: b.h };
       drawNormalCropEditor();
     };
   });
+
+  if (showMsg && !detectedFound) {
+    alert('Exact document edge nahi mila — aap preset box choose karein ya mouse se drag karke crop box draw karein.');
+  }
 }
 
 function candidateThumbData(b) {
@@ -1368,8 +2539,16 @@ document.getElementById('applyNormalCropBtn').onclick = () => {
   }
   if (d) normCropResults[normCropSide] = d;
 
-  if (normCropResults.front) state.front = normCropResults.front;
-  if (normCropResults.back) state.back = normCropResults.back;
+  if (normCropResults.front) {
+    state.front = normCropResults.front;
+    state.frontCropInfo = 'manual';
+    updateUploadUI('front');
+  }
+  if (normCropResults.back) {
+    state.back = normCropResults.back;
+    state.backCropInfo = 'manual';
+    updateUploadUI('back');
+  }
 
   document.getElementById('normalPvcCropModal').classList.remove('open');
   renderSheet();
@@ -1558,6 +2737,19 @@ document.getElementById('resetPointsBtn').onclick = () => {
 
 document.getElementById('autoFitPointsBtn').onclick = () => {
   if (!cropImg) return;
+  try {
+    const det = jcSmartDetectDocument(cropImg, 'quad');
+    if (det && det.points && det.points.length === 4) {
+      cropPoints = det.points.map(p => ({
+        x: Math.max(0, Math.min(cropImg.width, p.x)),
+        y: Math.max(0, Math.min(cropImg.height, p.y))
+      }));
+      drawPerspectiveEditor();
+      return;
+    }
+  } catch (e) {
+    console.warn('4-corner auto detect fallback:', e);
+  }
   cropPoints = [
     { x: cropImg.width * 0.02, y: cropImg.height * 0.02 },
     { x: cropImg.width * 0.98, y: cropImg.height * 0.02 },
@@ -1568,10 +2760,82 @@ document.getElementById('autoFitPointsBtn').onclick = () => {
 };
 
 function warpPerspective(img, pts, targetW, targetH) {
+  const dstW = Math.max(10, Math.round(targetW));
+  const dstH = Math.max(10, Math.round(targetH));
   const outCanvas = document.createElement('canvas');
-  outCanvas.width = targetW;
-  outCanvas.height = targetH;
+  outCanvas.width = dstW;
+  outCanvas.height = dstH;
   const ctx = outCanvas.getContext('2d');
+
+  // True 3x3 inverse projective homography (sharp straight lines even on tilted photos)
+  const dstPts = [
+    { x: 0, y: 0 },
+    { x: dstW - 1, y: 0 },
+    { x: dstW - 1, y: dstH - 1 },
+    { x: 0, y: dstH - 1 }
+  ];
+  const H = jcComputeHomography(dstPts, pts);
+  if (H) {
+    try {
+      const srcW = img.width, srcH = img.height;
+      const srcCanvas = document.createElement('canvas');
+      srcCanvas.width = srcW;
+      srcCanvas.height = srcH;
+      const sctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+      sctx.drawImage(img, 0, 0);
+      const srcData = sctx.getImageData(0, 0, srcW, srcH).data;
+      const outImg = ctx.createImageData(dstW, dstH);
+      const dstData = outImg.data;
+      const h0 = H[0], h1 = H[1], h2 = H[2];
+      const h3 = H[3], h4 = H[4], h5 = H[5];
+      const h6 = H[6], h7 = H[7];
+      const maxSX = srcW - 1, maxSY = srcH - 1;
+
+      for (let y = 0; y < dstH; y++) {
+        let numX = h1 * y + h2;
+        let numY = h4 * y + h5;
+        let den = h7 * y + 1;
+        let dIdx = y * dstW * 4;
+        for (let x = 0; x < dstW; x++) {
+          const invD = 1 / den;
+          let sx = numX * invD;
+          let sy = numY * invD;
+          if (sx < 0) sx = 0; else if (sx > maxSX) sx = maxSX;
+          if (sy < 0) sy = 0; else if (sy > maxSY) sy = maxSY;
+
+          const x0 = sx | 0;
+          const y0 = sy | 0;
+          const x1 = x0 < maxSX ? x0 + 1 : x0;
+          const y1 = y0 < maxSY ? y0 + 1 : y0;
+          const fx = sx - x0;
+          const fy = sy - y0;
+          const w00 = (1 - fx) * (1 - fy);
+          const w10 = fx * (1 - fy);
+          const w01 = (1 - fx) * fy;
+          const w11 = fx * fy;
+
+          const i00 = (y0 * srcW + x0) * 4;
+          const i10 = (y0 * srcW + x1) * 4;
+          const i01 = (y1 * srcW + x0) * 4;
+          const i11 = (y1 * srcW + x1) * 4;
+
+          dstData[dIdx]     = srcData[i00]     * w00 + srcData[i10]     * w10 + srcData[i01]     * w01 + srcData[i11]     * w11;
+          dstData[dIdx + 1] = srcData[i00 + 1] * w00 + srcData[i10 + 1] * w10 + srcData[i01 + 1] * w01 + srcData[i11 + 1] * w11;
+          dstData[dIdx + 2] = srcData[i00 + 2] * w00 + srcData[i10 + 2] * w10 + srcData[i01 + 2] * w01 + srcData[i11 + 2] * w11;
+          dstData[dIdx + 3] = 255;
+
+          numX += h0;
+          numY += h3;
+          den += h6;
+          dIdx += 4;
+        }
+      }
+      ctx.putImageData(outImg, 0, 0);
+      return outCanvas.toDataURL('image/png');
+    } catch (e) {
+      console.warn('Homography warp fallback to grid:', e);
+    }
+  }
 
   const p0 = pts[0], p1 = pts[1], p2 = pts[2], p3 = pts[3];
   const grid = 24;
@@ -1614,10 +2878,10 @@ function warpPerspective(img, pts, targetW, targetH) {
       const uA = gx / grid, uB = (gx + 1) / grid;
       const vA = gy / grid, vB = (gy + 1) / grid;
 
-      const destX0 = uA * targetW, destY0 = vA * targetH;
-      const destX1 = uB * targetW, destY1 = vA * targetH;
-      const destX2 = uB * targetW, destY2 = vB * targetH;
-      const destX3 = uA * targetW, destY3 = vB * targetH;
+      const destX0 = uA * dstW, destY0 = vA * dstH;
+      const destX1 = uB * dstW, destY1 = vA * dstH;
+      const destX2 = uB * dstW, destY2 = vB * dstH;
+      const destX3 = uA * dstW, destY3 = vB * dstH;
 
       const src0 = getQuadPt(uA, vA);
       const src1 = getQuadPt(uB, vA);
@@ -1658,6 +2922,8 @@ document.getElementById('applyPerspectiveBtn').onclick = () => {
 
   const straightenedData = warpPerspective(cropImg, cropPoints, targetW, targetH);
   state[cropActiveSide] = straightenedData;
+  state[cropActiveSide + 'CropInfo'] = 'manual';
+  updateUploadUI(cropActiveSide);
   document.getElementById('perspectiveModal').classList.remove('open');
   renderSheet();
 };
