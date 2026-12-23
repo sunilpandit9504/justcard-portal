@@ -1,0 +1,12 @@
+# Dependencies & secrets
+node_modules/
+.env
+.env.local
+
+# Live runtime database & backups (NEVER commit/overwrite on deploy!)
+data/db.json
+data/db.master.json
+data/db.backup.json
+data/db.json.tmp
+data/backups/
+*.tmp

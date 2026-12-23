@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 
 function loadEnv() {
   const envPath = path.join(__dirname, '.env');
@@ -26,9 +27,6 @@ function loadEnv() {
 loadEnv();
 
 const dbManager = require('./db');
-
-// Initialize Database (MySQL with auto-fallback to JSON)
-dbManager.initDatabase();
 
 const PORT = process.env.PORT || 3000;
 
@@ -90,15 +88,26 @@ const DEFAULT_UPI_CONFIG = {
   phonePeMerchantId: 'M17LJKW0G8TA'
 };
 
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const MASTER_BACKUP_FILE = path.join(DATA_DIR, 'db.master.json');
 const BACKUP_FILE = path.join(DATA_DIR, 'db.backup.json');
 const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 
-// Ensure data folder & backups folder exist
+// External persistent vault outside the Git repository folder
+// Survives git pull, git reset, and folder re-deploys on the same host
+const EXTERNAL_VAULT_DIR = process.env.PERSISTENT_BACKUP_DIR || path.join(os.homedir(), '.justcard-data');
+const EXT_DB_FILE = path.join(EXTERNAL_VAULT_DIR, 'db.json');
+const EXT_MASTER_FILE = path.join(EXTERNAL_VAULT_DIR, 'db.master.json');
+
+// Ensure data folder, backups folder & external vault exist
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(BACKUPS_DIR)) fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(EXTERNAL_VAULT_DIR)) fs.mkdirSync(EXTERNAL_VAULT_DIR, { recursive: true });
+} catch (e) {
+  console.warn('[Vault] External backup dir not writable:', e.message);
+}
 
 function safeReadJson(filePath) {
   try {
@@ -126,31 +135,11 @@ const DEFAULT_PRICING = {
 let cachedDb = null;
 let lastBackupTime = 0;
 
-function readDb() {
-  if (cachedDb) return cachedDb;
+function normalizeDbObject(loaded) {
+  const out = (loaded && typeof loaded === 'object') ? Object.assign({}, loaded) : {};
 
-  let loaded = safeReadJson(DB_FILE);
-
-  // If primary db.json is missing or invalid, try master backup then backup
-  if (!loaded || !loaded.users || !Array.isArray(loaded.users)) {
-    const master = safeReadJson(MASTER_BACKUP_FILE);
-    if (master && master.users && Array.isArray(master.users)) {
-      loaded = master;
-    } else {
-      const backup = safeReadJson(BACKUP_FILE);
-      if (backup && backup.users && Array.isArray(backup.users)) {
-        loaded = backup;
-      }
-    }
-  }
-
-  if (!loaded || typeof loaded !== 'object') {
-    loaded = {};
-  }
-
-  // Ensure users array exists
-  if (!loaded.users || !Array.isArray(loaded.users)) {
-    loaded.users = [
+  if (!out.users || !Array.isArray(out.users)) {
+    out.users = [
       {
         id: 'USR-1001',
         mobile: '9999999999',
@@ -164,44 +153,121 @@ function readDb() {
     ];
   }
 
-  // Ensure adminConfig exists
-  loaded.adminConfig = Object.assign({
+  out.adminConfig = Object.assign({
     adminPin: '1234',
     adminName: 'Justcard Admin',
     upiId: DEFAULT_UPI_CONFIG.upiId,
     upiName: DEFAULT_UPI_CONFIG.upiName
-  }, loaded.adminConfig || {});
+  }, out.adminConfig || {});
 
-  // Ensure pricing exists with defaults for missing keys
-  loaded.pricing = Object.assign({}, DEFAULT_PRICING, loaded.pricing || {});
+  out.pricing = Object.assign({}, DEFAULT_PRICING, out.pricing || {});
 
-  // Ensure packages exists with full metadata for all 4 packages
   const mergedPackages = {};
   for (const key of ['silver', 'gold', 'platinum', 'diamond']) {
     mergedPackages[key] = Object.assign(
       {},
       DEFAULT_PACKAGES[key],
-      (loaded.packages && loaded.packages[key]) || {}
+      (out.packages && out.packages[key]) || {}
     );
   }
-  loaded.packages = mergedPackages;
+  out.packages = mergedPackages;
 
-  if (!loaded.transactions || !Array.isArray(loaded.transactions)) {
-    loaded.transactions = [];
-  }
-  if (!loaded.rechargeRequests || !Array.isArray(loaded.rechargeRequests)) {
-    loaded.rechargeRequests = [];
-  }
+  if (!out.transactions || !Array.isArray(out.transactions)) out.transactions = [];
+  if (!out.rechargeRequests || !Array.isArray(out.rechargeRequests)) out.rechargeRequests = [];
 
-  cachedDb = loaded;
+  return out;
+}
 
-  // Ensure persisted cleanly to disk
+function getNewestBackupSnapshots(limit = 5) {
   try {
-    const jsonStr = JSON.stringify(cachedDb, null, 2);
-    fs.writeFileSync(DB_FILE, jsonStr, 'utf8');
-    fs.writeFileSync(MASTER_BACKUP_FILE, jsonStr, 'utf8');
-    fs.writeFileSync(BACKUP_FILE, jsonStr, 'utf8');
-  } catch (e) {}
+    if (!fs.existsSync(BACKUPS_DIR)) return [];
+    return fs.readdirSync(BACKUPS_DIR)
+      .filter(f => f.startsWith('db_backup_') && f.endsWith('.json'))
+      .sort()
+      .reverse()
+      .slice(0, limit)
+      .map(f => path.join(BACKUPS_DIR, f));
+  } catch (e) {
+    return [];
+  }
+}
+
+function scoreDbCandidate(parsed, filePath) {
+  if (!parsed || !Array.isArray(parsed.users)) return -1;
+  const userCount = parsed.users.length;
+  const txnCount = Array.isArray(parsed.transactions) ? parsed.transactions.length : 0;
+  let mtime = 0;
+  try { mtime = fs.statSync(filePath).mtimeMs; } catch (e) {}
+  // Primary weight: user count & transaction count so real data ALWAYS beats an empty/demo stub
+  return { userCount, txnCount, mtime };
+}
+
+function pickBestJsonDb() {
+  const candidatePaths = [
+    DB_FILE,
+    MASTER_BACKUP_FILE,
+    BACKUP_FILE,
+    EXT_DB_FILE,
+    EXT_MASTER_FILE,
+    ...getNewestBackupSnapshots(5)
+  ];
+
+  let best = null;
+  let bestSource = null;
+  let bestScore = null;
+
+  for (const p of candidatePaths) {
+    const parsed = safeReadJson(p);
+    if (!parsed || !Array.isArray(parsed.users)) continue;
+    const sc = scoreDbCandidate(parsed, p);
+    if (sc === -1) continue;
+
+    if (
+      !best ||
+      sc.userCount > bestScore.userCount ||
+      (sc.userCount === bestScore.userCount && sc.txnCount > bestScore.txnCount) ||
+      (sc.userCount === bestScore.userCount && sc.txnCount === bestScore.txnCount && sc.mtime > bestScore.mtime)
+    ) {
+      best = parsed;
+      bestSource = p;
+      bestScore = sc;
+    }
+  }
+
+  return { data: best, source: bestSource };
+}
+
+function readDb() {
+  if (cachedDb) return cachedDb;
+
+  const { data: bestLoaded, source } = pickBestJsonDb();
+  const isFreshDefault = !bestLoaded;
+  cachedDb = normalizeDbObject(bestLoaded);
+
+  if (source && source !== DB_FILE) {
+    console.log(`🛡️ [Auto-Recovery] Restored ${cachedDb.users.length} users & plans from: ${source}`);
+  }
+
+  // Persist recovered/loaded DB cleanly to primary + mirrors (never overwrite external vault with a fresh empty default!)
+  if (!isFreshDefault) {
+    try {
+      const jsonStr = JSON.stringify(cachedDb, null, 2);
+      if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+      fs.writeFileSync(DB_FILE, jsonStr, 'utf8');
+      fs.writeFileSync(MASTER_BACKUP_FILE, jsonStr, 'utf8');
+      fs.writeFileSync(BACKUP_FILE, jsonStr, 'utf8');
+      if (fs.existsSync(EXTERNAL_VAULT_DIR)) {
+        fs.writeFileSync(EXT_DB_FILE, jsonStr, 'utf8');
+        fs.writeFileSync(EXT_MASTER_FILE, jsonStr, 'utf8');
+      }
+    } catch (e) {}
+  } else {
+    try {
+      const jsonStr = JSON.stringify(cachedDb, null, 2);
+      if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+      if (!fs.existsSync(DB_FILE)) fs.writeFileSync(DB_FILE, jsonStr, 'utf8');
+    } catch (e) {}
+  }
 
   return cachedDb;
 }
@@ -209,32 +275,73 @@ function readDb() {
 // Warm up cache immediately on startup
 readDb();
 
-function writeDb(data) {
+// Merge MySQL persistent database with local cache on startup so NO update ever loses users/plans
+function mergeArraysById(primary, secondary) {
+  const map = new Map();
+  for (const item of (secondary || [])) {
+    if (item && item.id) map.set(item.id, item);
+  }
+  for (const item of (primary || [])) {
+    if (item && item.id) map.set(item.id, item);
+  }
+  return Array.from(map.values());
+}
+
+async function bootstrapPersistence() {
+  await dbManager.initDatabase();
+  if (!dbManager.isMySqlActive()) {
+    console.log(`🛡️ [Persistence] Active with Multi-Vault JSON + External Backup (${EXTERNAL_VAULT_DIR}).`);
+    return;
+  }
+
+  try {
+    const sqlSnap = await dbManager.loadFullSnapshot();
+    const local = readDb();
+
+    if (sqlSnap) {
+      // Merge users by id + mobile (MySQL wins on duplicate so live admin edits/balances stay accurate)
+      const userByMobile = new Map();
+      for (const u of (local.users || [])) {
+        if (u && u.mobile) userByMobile.set(u.mobile, u);
+      }
+      for (const u of (sqlSnap.users || [])) {
+        if (u && u.mobile) userByMobile.set(u.mobile, u);
+      }
+      const mergedUsers = Array.from(userByMobile.values());
+      const mergedTxns = mergeArraysById(sqlSnap.transactions, local.transactions)
+        .sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+      const mergedReqs = mergeArraysById(sqlSnap.rechargeRequests, local.rechargeRequests)
+        .sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+
+      const merged = normalizeDbObject({
+        adminConfig: Object.assign({}, local.adminConfig, sqlSnap.adminConfig || {}),
+        pricing: Object.assign({}, local.pricing, sqlSnap.pricing || {}),
+        packages: Object.assign({}, local.packages, sqlSnap.packages || {}),
+        users: mergedUsers,
+        transactions: mergedTxns,
+        rechargeRequests: mergedReqs
+      });
+
+      cachedDb = merged;
+      writeDb(merged, { skipMySqlSync: false });
+      console.log(`✅ [MySQL Sync] Loaded & synced ${merged.users.length} users, ${merged.transactions.length} txns, custom pricing & plans!`);
+    } else {
+      await dbManager.syncSnapshot(local);
+    }
+  } catch (err) {
+    console.error('[MySQL Sync] Startup merge warning:', err.message);
+  }
+}
+
+bootstrapPersistence();
+
+function writeDb(data, opts = {}) {
   try {
     if (!data || typeof data !== 'object') return false;
 
-    // Ensure structure integrity
-    if (!data.users || !Array.isArray(data.users)) data.users = [];
-    if (!data.transactions || !Array.isArray(data.transactions)) data.transactions = [];
-    if (!data.rechargeRequests || !Array.isArray(data.rechargeRequests)) data.rechargeRequests = [];
-
-    // Ensure packages maintain full metadata
-    const mergedPackages = {};
-    for (const key of ['silver', 'gold', 'platinum', 'diamond']) {
-      mergedPackages[key] = Object.assign(
-        {},
-        DEFAULT_PACKAGES[key],
-        (data.packages && data.packages[key]) || {}
-      );
-    }
-    data.packages = mergedPackages;
-    data.pricing = Object.assign({}, DEFAULT_PRICING, data.pricing || {});
-    data.adminConfig = Object.assign({
-      adminPin: '1234',
-      adminName: 'Justcard Admin',
-      upiId: DEFAULT_UPI_CONFIG.upiId,
-      upiName: DEFAULT_UPI_CONFIG.upiName
-    }, data.adminConfig || {});
+    const normalized = normalizeDbObject(data);
+    // Keep caller's object mutated consistently
+    Object.assign(data, normalized);
 
     cachedDb = data;
     const jsonStr = JSON.stringify(data, null, 2);
@@ -251,7 +358,7 @@ function writeDb(data) {
       fs.writeFileSync(DB_FILE, jsonStr, 'utf8');
     }
 
-    // 2. Save to Master Vault and Backup
+    // 2. Save to Master Vault and Backup inside DATA_DIR
     try {
       fs.writeFileSync(MASTER_BACKUP_FILE, jsonStr, 'utf8');
       fs.writeFileSync(BACKUP_FILE, jsonStr, 'utf8');
@@ -259,7 +366,22 @@ function writeDb(data) {
       console.warn('Backup write warning:', bErr.message);
     }
 
-    // 3. Create rolling snapshot backup (throttled to at most once every 30s)
+    // 3. Mirror to External Persistent Vault outside the Git repo folder
+    try {
+      if (!fs.existsSync(EXTERNAL_VAULT_DIR)) fs.mkdirSync(EXTERNAL_VAULT_DIR, { recursive: true });
+      const extTmp = EXT_DB_FILE + '.tmp';
+      fs.writeFileSync(extTmp, jsonStr, 'utf8');
+      try {
+        fs.renameSync(extTmp, EXT_DB_FILE);
+      } catch (e) {
+        fs.writeFileSync(EXT_DB_FILE, jsonStr, 'utf8');
+      }
+      fs.writeFileSync(EXT_MASTER_FILE, jsonStr, 'utf8');
+    } catch (extErr) {
+      // Non-fatal if home dir is read-only
+    }
+
+    // 4. Create rolling snapshot backup (throttled to at most once every 30s)
     const now = Date.now();
     if (now - lastBackupTime > 30000) {
       lastBackupTime = now;
@@ -279,6 +401,13 @@ function writeDb(data) {
           }
         }
       } catch (snapErr) {}
+    }
+
+    // 5. Async persistent sync to MySQL (when connected)
+    if (!opts.skipMySqlSync && dbManager.isMySqlActive()) {
+      dbManager.syncSnapshot(data).catch(err => {
+        console.error('[MySQL Sync] Background write error:', err.message);
+      });
     }
 
     return true;
@@ -1524,12 +1653,11 @@ const server = http.createServer(async (req, res) => {
 
       const deletedUser = db.users.splice(userIndex, 1)[0];
 
-      // Update memory cache and write directly to all vault files
-      cachedDb = db;
-      const jsonStr = JSON.stringify(db, null, 2);
-      fs.writeFileSync(DB_FILE, jsonStr, 'utf8');
-      fs.writeFileSync(MASTER_BACKUP_FILE, jsonStr, 'utf8');
-      fs.writeFileSync(BACKUP_FILE, jsonStr, 'utf8');
+      // Persist deletion cleanly across all vaults + external mirror + MySQL
+      writeDb(db);
+      if (dbManager.isMySqlActive()) {
+        await dbManager.deleteUser(deletedUser.id);
+      }
 
       return sendJson(res, 200, {
         success: true,

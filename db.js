@@ -13,7 +13,8 @@ try {
   console.warn('mysql2 package not loaded, using JSON engine.');
 }
 
-const DB_FILE = path.join(__dirname, 'data', 'db.json');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const DB_FILE = path.join(DATA_DIR, 'db.json');
 
 const DB_CONFIG = {
   host: process.env.DB_HOST || '127.0.0.1',
@@ -33,7 +34,6 @@ let isMySqlActive = false;
 // -------------------------------------------------------------
 // JSON File Helpers (Multi-Layer Self-Healing Persistence Engine)
 // -------------------------------------------------------------
-const DATA_DIR = path.join(__dirname, 'data');
 const MASTER_BACKUP_FILE = path.join(DATA_DIR, 'db.master.json');
 const BACKUP_FILE = path.join(DATA_DIR, 'db.backup.json');
 const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
@@ -523,12 +523,174 @@ async function setConfig(key, value) {
   writeJsonDb(local);
 }
 
+async function deleteUser(userId) {
+  if (isMySqlActive && userId) {
+    try {
+      await pool.query('DELETE FROM users WHERE id = ?', [userId]);
+    } catch (e) {
+      console.error('MySQL deleteUser error:', e);
+    }
+  }
+  const local = readJsonDb();
+  const idx = (local.users || []).findIndex(u => u.id === userId);
+  if (idx >= 0) {
+    local.users.splice(idx, 1);
+    writeJsonDb(local);
+  }
+}
+
+async function loadFullSnapshot() {
+  if (!isMySqlActive || !pool) return null;
+  try {
+    const [userRows] = await pool.query('SELECT * FROM users ORDER BY created_at DESC');
+    const [txnRows] = await pool.query('SELECT * FROM transactions ORDER BY created_at DESC LIMIT 5000');
+    const [reqRows] = await pool.query('SELECT * FROM recharge_requests ORDER BY created_at DESC LIMIT 2000');
+    const [cfgRows] = await pool.query('SELECT key_name, config_value FROM system_config');
+
+    const snapshot = {
+      users: userRows.map(formatUser),
+      transactions: txnRows.map(t => ({
+        id: t.id,
+        userId: t.userId,
+        mobile: t.mobile,
+        shopName: t.shopName || '',
+        type: t.type,
+        amount: Number(t.amount || 0),
+        service: t.service || '',
+        balanceAfter: Number(t.balanceAfter || 0),
+        timestamp: t.timestamp,
+        note: t.note || ''
+      })),
+      rechargeRequests: reqRows.map(r => ({
+        id: r.id,
+        userId: r.userId,
+        mobile: r.mobile,
+        shopName: r.shopName || '',
+        amount: Number(r.amount || 0),
+        utr: r.utr || '',
+        status: r.status || 'pending',
+        timestamp: r.timestamp,
+        note: r.note || '',
+        adminNote: r.note || '',
+        approvedAt: r.approvedAt || null
+      }))
+    };
+
+    for (const row of cfgRows) {
+      try {
+        snapshot[row.key_name] = JSON.parse(row.config_value);
+      } catch (e) {}
+    }
+
+    return snapshot;
+  } catch (e) {
+    console.error('MySQL loadFullSnapshot error:', e.message);
+    return null;
+  }
+}
+
+let syncInProgress = false;
+let pendingSyncData = null;
+
+async function syncSnapshot(data) {
+  if (!isMySqlActive || !pool || !data || typeof data !== 'object') return false;
+
+  // Coalesce concurrent writes so MySQL never races
+  pendingSyncData = JSON.parse(JSON.stringify(data));
+  if (syncInProgress) return true;
+
+  syncInProgress = true;
+  try {
+    while (pendingSyncData) {
+      const snap = pendingSyncData;
+      pendingSyncData = null;
+
+      if (Array.isArray(snap.users)) {
+        for (const u of snap.users) {
+          if (!u || !u.id || !u.mobile) continue;
+          const pkg = u.package || {};
+          await pool.query(`
+            INSERT INTO users (id, mobile, shopName, pin, balance, status, package_key, package_name, package_activated_at, package_expires_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+              mobile = VALUES(mobile),
+              shopName = VALUES(shopName),
+              pin = VALUES(pin),
+              balance = VALUES(balance),
+              status = VALUES(status),
+              package_key = VALUES(package_key),
+              package_name = VALUES(package_name),
+              package_activated_at = VALUES(package_activated_at),
+              package_expires_at = VALUES(package_expires_at)
+          `, [
+            u.id, u.mobile, u.shopName || '', String(u.pin || ''), Number(u.balance || 0), u.status || 'active',
+            pkg.key || null, pkg.name || null, pkg.activatedAt || null, pkg.expiresAt || null
+          ]);
+        }
+      }
+
+      if (Array.isArray(snap.transactions)) {
+        for (const t of snap.transactions.slice(0, 500)) {
+          if (!t || !t.id || !t.userId) continue;
+          await pool.query(`
+            INSERT IGNORE INTO transactions (id, userId, mobile, shopName, type, amount, service, balanceAfter, timestamp, note)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `, [
+            t.id, t.userId, t.mobile || '', t.shopName || '', t.type || 'debit',
+            Number(t.amount || 0), t.service || '', Number(t.balanceAfter || 0),
+            t.timestamp || new Date().toISOString(), t.note || ''
+          ]);
+        }
+      }
+
+      if (Array.isArray(snap.rechargeRequests)) {
+        for (const r of snap.rechargeRequests.slice(0, 300)) {
+          if (!r || !r.id || !r.userId) continue;
+          await pool.query(`
+            INSERT INTO recharge_requests (id, userId, mobile, shopName, amount, utr, status, timestamp, note, approvedAt)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+              status = VALUES(status),
+              note = VALUES(note),
+              approvedAt = VALUES(approvedAt)
+          `, [
+            r.id, r.userId, r.mobile || '', r.shopName || '',
+            Number(r.amount || 0), r.utr || '', r.status || 'pending',
+            r.timestamp || new Date().toISOString(), r.adminNote || r.note || '',
+            r.approvedAt || null
+          ]);
+        }
+      }
+
+      for (const key of ['pricing', 'packages', 'adminConfig']) {
+        if (snap[key] && typeof snap[key] === 'object') {
+          const jsonStr = JSON.stringify(snap[key]);
+          await pool.query(`
+            INSERT INTO system_config (key_name, config_value)
+            VALUES (?, ?)
+            ON DUPLICATE KEY UPDATE config_value = VALUES(config_value)
+          `, [key, jsonStr]);
+        }
+      }
+    }
+    return true;
+  } catch (e) {
+    console.error('MySQL syncSnapshot error:', e.message);
+    return false;
+  } finally {
+    syncInProgress = false;
+  }
+}
+
 module.exports = {
   initDatabase,
   isMySqlActive: () => isMySqlActive,
   findUser,
   getAllUsers,
   saveUser,
+  deleteUser,
+  loadFullSnapshot,
+  syncSnapshot,
   addTransaction,
   getTransactions,
   addRechargeRequest,
