@@ -1215,16 +1215,17 @@
     }
     .jcd-panel-head.dark .jcd-head-link:hover { background: rgba(255,255,255,0.24); }
 
-    /* Services 5x2 Grid */
+    /* Services 3x2 Grid */
     .jcd-svc-grid {
       padding: 16px;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
+      flex: 1;
     }
     .jcd-svc-tile {
       border-radius: 16px;
-      padding: 14px 8px 12px;
+      padding: 26px 10px 14px;
       text-decoration: none;
       display: flex;
       flex-direction: column;
@@ -1533,7 +1534,7 @@
     }
 
     @media (max-width: 1200px) {
-      .jcd-svc-grid { grid-template-columns: repeat(4, 1fr); }
+      .jcd-svc-grid { grid-template-columns: repeat(3, 1fr); }
       .jcd-bot-row { grid-template-columns: 1fr 1.2fr; }
       .jcd-help-card { grid-column: span 2; flex-direction: row; text-align: left; justify-content: space-between; padding: 14px 20px; }
       .jcd-contact-btn { width: auto; padding: 9px 20px; }
@@ -1643,15 +1644,9 @@
         <a href="a4-document/index.html" class="jcd-nav-item">
           <i class="fa-solid fa-file-invoice"></i> A4 Document
         </a>
-
-        <button type="button" class="jcd-nav-item" id="jcdDigitalToggle" onclick="toggleDigitalSubmenu()">
-          <i class="fa-solid fa-layer-group"></i> Digital Services
-          <i class="fa-solid fa-chevron-down jcd-chev"></i>
-        </button>
-        <div class="jcd-submenu" id="jcdDigitalSubmenu">
-          <a href="pdf-editor/index.html" class="jcd-sublink"><i class="fa-solid fa-file-pen"></i> &nbsp;PDF Editor Pro</a>
-          <button type="button" class="jcd-sublink" onclick="toggleShowcaseView(); toggleDashSidebar(false);"><i class="fa-solid fa-globe"></i> &nbsp;Portal Showcase</button>
-        </div>
+        <a href="pdf-editor/index.html" class="jcd-nav-item">
+          <i class="fa-solid fa-file-pen"></i> PDF Editor
+        </a>
 
         <button type="button" class="jcd-nav-item" onclick="JustcardWallet.openWalletDashboard(); toggleDashSidebar(false);">
           <i class="fa-solid fa-clock-rotate-left"></i> Transaction History
@@ -1838,23 +1833,6 @@
                 <span class="jcd-svc-ico"><i class="fa-solid fa-file-pen"></i></span>
                 <span class="jcd-svc-name">PDF Editor</span>
               </a>
-
-              <button type="button" class="jcd-svc-tile tile-teal" onclick="showServiceSoon('PAN Card Services')">
-                <span class="jcd-svc-ico"><i class="fa-solid fa-address-card"></i></span>
-                <span class="jcd-svc-name">PAN Card Services</span>
-              </button>
-              <button type="button" class="jcd-svc-tile tile-green" onclick="showServiceSoon('Voter ID Services')">
-                <span class="jcd-svc-ico"><i class="fa-solid fa-id-badge"></i></span>
-                <span class="jcd-svc-name">Voter ID Services</span>
-              </button>
-              <button type="button" class="jcd-svc-tile tile-rose" onclick="showServiceSoon('Ration Card Services')">
-                <span class="jcd-svc-ico"><i class="fa-solid fa-wheat-awn"></i></span>
-                <span class="jcd-svc-name">Ration Card Services</span>
-              </button>
-              <button type="button" class="jcd-svc-tile tile-sky" onclick="showServiceSoon('Ayushman Card')">
-                <span class="jcd-svc-ico"><i class="fa-solid fa-heart-pulse"></i></span>
-                <span class="jcd-svc-name">Ayushman Card</span>
-              </button>
               <button type="button" class="jcd-svc-tile tile-violet" onclick="scrollToDashSection('dashPackagesSection')">
                 <span class="jcd-svc-ico"><i class="fa-solid fa-ellipsis"></i></span>
                 <span class="jcd-svc-name">More Services</span>
@@ -2447,13 +2425,6 @@
       if (bd) bd.classList.toggle('show', Boolean(show));
     }
 
-    function toggleDigitalSubmenu() {
-      const btn = document.getElementById('jcdDigitalToggle');
-      const sub = document.getElementById('jcdDigitalSubmenu');
-      if (btn) btn.classList.toggle('open');
-      if (sub) sub.classList.toggle('open');
-    }
-
     function toggleUserDropdown(e) {
       e.stopPropagation();
       const menu = document.getElementById('jcdUserMenu');
@@ -2480,10 +2451,6 @@
     function closeSupportModal() {
       const m = document.getElementById('jcdSupportModal');
       if (m) m.classList.remove('open');
-    }
-
-    function showServiceSoon(name) {
-      alert(`${name} jaldi hi portal me add ho jayegi. Abhi PVC Print, Photo Maker, Resume Builder, A4 Document aur PDF Editor 100% live hain!`);
     }
 
     // Load recent transactions in Retailer Dashboard
