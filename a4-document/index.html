@@ -371,21 +371,6 @@ header {
   border-color: #c4b5fd;
 }
 
-.btn-soft-emerald {
-  background: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
-  width: 100%;
-  margin-top: 8px;
-  font-size: 12px;
-  padding: 9px 12px;
-}
-.btn-soft-emerald:hover {
-  background: #d1fae5;
-  border-color: #6ee7b7;
-  transform: translateY(-1px);
-}
-
 .btn-danger {
   background: #fef2f2;
   color: #dc2626;
@@ -1158,9 +1143,6 @@ input[type="range"]::-moz-range-thumb {
             <option value="30mm">30mm Margins (For Long Aadhaar)</option>
           </select>
         </div>
-        <button type="button" class="btn btn-soft-emerald" id="autoFitTruePvcBtn">
-          <i class="fa-solid fa-id-card"></i> Normal Crop &amp; Fit to True PVC (Front + Back)
-        </button>
       </div>
 
       <!-- Enhancer & Filters -->
@@ -2730,7 +2712,6 @@ function openNormalPvcCropper(side = 'front') {
   setNormalCropSide(side);
 }
 
-document.getElementById('autoFitTruePvcBtn').onclick = () => openNormalPvcCropper('front');
 document.getElementById('openFrontNormalCropBtn').onclick = () => openNormalPvcCropper('front');
 document.getElementById('openBackNormalCropBtn').onclick = () => openNormalPvcCropper('back');
 document.getElementById('closeNormalCropModal').onclick = () => document.getElementById('normalPvcCropModal').classList.remove('open');
