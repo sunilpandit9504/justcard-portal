@@ -1,4 +1,6 @@
 const http = require('http');
+const https = require('https');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -174,6 +176,7 @@ function normalizeDbObject(loaded) {
 
   if (!out.transactions || !Array.isArray(out.transactions)) out.transactions = [];
   if (!out.rechargeRequests || !Array.isArray(out.rechargeRequests)) out.rechargeRequests = [];
+  if (!out.cashfreeOrders || !Array.isArray(out.cashfreeOrders)) out.cashfreeOrders = [];
 
   return out;
 }
@@ -312,6 +315,8 @@ async function bootstrapPersistence() {
         .sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
       const mergedReqs = mergeArraysById(sqlSnap.rechargeRequests, local.rechargeRequests)
         .sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+      const mergedCfOrders = mergeArraysById(sqlSnap.cashfreeOrders, local.cashfreeOrders)
+        .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
       const merged = normalizeDbObject({
         adminConfig: Object.assign({}, local.adminConfig, sqlSnap.adminConfig || {}),
@@ -319,7 +324,8 @@ async function bootstrapPersistence() {
         packages: Object.assign({}, local.packages, sqlSnap.packages || {}),
         users: mergedUsers,
         transactions: mergedTxns,
-        rechargeRequests: mergedReqs
+        rechargeRequests: mergedReqs,
+        cashfreeOrders: mergedCfOrders
       });
 
       cachedDb = merged;
@@ -469,6 +475,168 @@ function sendJson(res, statusCode, data) {
   res.end(JSON.stringify(data));
 }
 
+// ============================================================
+// CASHFREE PAYMENT GATEWAY HELPERS (PG API 2023-08-01)
+// ============================================================
+const CASHFREE_API_VERSION = '2023-08-01';
+
+function getCashfreeConfig(db) {
+  const saved = (db && db.adminConfig && db.adminConfig.cashfree) || {};
+  const envAppId = (process.env.CASHFREE_APP_ID || '').trim();
+  const envSecret = (process.env.CASHFREE_SECRET_KEY || '').trim();
+  const envMode = (process.env.CASHFREE_ENV || '').trim().toLowerCase();
+
+  const appId = envAppId || String(saved.appId || '').trim();
+  const secretKey = envSecret || String(saved.secretKey || '').trim();
+  const env = (envMode === 'sandbox' || envMode === 'production')
+    ? envMode
+    : (saved.env === 'sandbox' ? 'sandbox' : 'production');
+  const hasCreds = Boolean(appId && secretKey);
+  const enabledFlag = (envAppId && envSecret) ? true : (saved.enabled !== false);
+  const enabled = hasCreds && enabledFlag;
+
+  return { appId, secretKey, env, enabled, hasCreds, enabledFlag, fromEnv: Boolean(envAppId && envSecret) };
+}
+
+function getCashfreePublicConfig(db) {
+  const cfg = getCashfreeConfig(db);
+  return {
+    enabled: cfg.enabled,
+    env: cfg.env
+  };
+}
+
+function getCashfreeAdminConfig(db) {
+  const cfg = getCashfreeConfig(db);
+  return {
+    enabled: cfg.enabledFlag,
+    isActive: cfg.enabled,
+    env: cfg.env,
+    appId: cfg.appId,
+    hasSecret: Boolean(cfg.secretKey),
+    fromEnv: cfg.fromEnv
+  };
+}
+
+function cashfreeApiRequest(cfg, method, apiPath, bodyObj = null) {
+  return new Promise((resolve, reject) => {
+    const hostname = cfg.env === 'sandbox' ? 'sandbox.cashfree.com' : 'api.cashfree.com';
+    const payload = bodyObj ? JSON.stringify(bodyObj) : null;
+    const reqOpts = {
+      hostname,
+      port: 443,
+      path: apiPath,
+      method,
+      headers: {
+        'x-client-id': cfg.appId,
+        'x-client-secret': cfg.secretKey,
+        'x-api-version': CASHFREE_API_VERSION,
+        'Accept': 'application/json'
+      }
+    };
+    if (payload) {
+      reqOpts.headers['Content-Type'] = 'application/json';
+      reqOpts.headers['Content-Length'] = Buffer.byteLength(payload);
+    }
+
+    const req = https.request(reqOpts, (res) => {
+      let raw = '';
+      res.on('data', chunk => raw += chunk);
+      res.on('end', () => {
+        let parsed = {};
+        try { parsed = raw ? JSON.parse(raw) : {}; } catch (e) { parsed = { raw }; }
+        resolve({ statusCode: res.statusCode || 500, data: parsed });
+      });
+    });
+    req.setTimeout(15000, () => {
+      req.destroy(new Error('Cashfree API request timed out'));
+    });
+    req.on('error', reject);
+    if (payload) req.write(payload);
+    req.end();
+  });
+}
+
+function readRawBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    req.on('data', chunk => {
+      raw += chunk;
+      if (raw.length > 1024 * 1024) {
+        reject(new Error('Payload too large'));
+      }
+    });
+    req.on('end', () => resolve(raw));
+    req.on('error', reject);
+  });
+}
+
+function verifyCashfreeWebhookSignature(rawBody, timestamp, signature, secretKey) {
+  if (!rawBody || !timestamp || !signature || !secretKey) return false;
+  try {
+    const signedPayload = String(timestamp) + rawBody;
+    const expected = crypto.createHmac('sha256', secretKey).update(signedPayload).digest('base64');
+    const a = Buffer.from(expected);
+    const b = Buffer.from(String(signature));
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
+  } catch (e) {
+    return false;
+  }
+}
+
+function getRequestOrigin(req) {
+  const proto = (req.headers['x-forwarded-proto'] || '').split(',')[0].trim()
+    || (req.socket && req.socket.encrypted ? 'https' : 'http');
+  const host = (req.headers['x-forwarded-host'] || req.headers.host || 'localhost:3000').split(',')[0].trim();
+  return `${proto}://${host}`;
+}
+
+function creditCashfreeOrderIdempotent(db, orderId, cfOrderData = null) {
+  if (!db.cashfreeOrders) db.cashfreeOrders = [];
+  const orderRec = db.cashfreeOrders.find(o => o.id === orderId);
+  if (!orderRec) return { ok: false, reason: 'Order not found' };
+
+  if (orderRec.credited) {
+    const u = (db.users || []).find(usr => usr.id === orderRec.userId);
+    return { ok: true, alreadyCredited: true, order: orderRec, user: u };
+  }
+
+  const user = (db.users || []).find(usr => usr.id === orderRec.userId || (orderRec.mobile && usr.mobile === orderRec.mobile));
+  if (!user) return { ok: false, reason: 'Retailer account not found for order' };
+
+  const paidAmount = Number((cfOrderData && cfOrderData.order_amount) || orderRec.amount || 0);
+  if (!(paidAmount > 0)) return { ok: false, reason: 'Invalid paid amount' };
+
+  const nowIso = new Date().toISOString();
+  const newBalance = Number((Number(user.balance || 0) + paidAmount).toFixed(2));
+  user.balance = newBalance;
+
+  const txnId = 'TXN-CF-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+  if (!db.transactions) db.transactions = [];
+  db.transactions.unshift({
+    id: txnId,
+    userId: user.id,
+    mobile: user.mobile,
+    shopName: user.shopName || '',
+    type: 'credit',
+    amount: paidAmount,
+    service: 'Cashfree Online Recharge',
+    balanceAfter: newBalance,
+    timestamp: nowIso,
+    note: `Cashfree Order: ${orderId}`
+  });
+
+  orderRec.status = 'PAID';
+  orderRec.credited = true;
+  orderRec.creditedAt = nowIso;
+  orderRec.txnId = txnId;
+  orderRec.cfOrderId = (cfOrderData && cfOrderData.cf_order_id) ? String(cfOrderData.cf_order_id) : (orderRec.cfOrderId || null);
+
+  writeDb(db);
+  return { ok: true, alreadyCredited: false, amount: paidAmount, balance: newBalance, order: orderRec, user };
+}
+
 const server = http.createServer(async (req, res) => {
   // CORS Preflight
   if (req.method === 'OPTIONS') {
@@ -567,8 +735,235 @@ const server = http.createServer(async (req, res) => {
       upiConfig: {
         upiId: (db.adminConfig && db.adminConfig.upiId) || DEFAULT_UPI_CONFIG.upiId,
         upiName: (db.adminConfig && db.adminConfig.upiName) || DEFAULT_UPI_CONFIG.upiName
-      }
+      },
+      cashfreeConfig: getCashfreePublicConfig(db)
     });
+  }
+
+  // -------------------------------------------------------------
+  // 2.1 Cashfree Public Status (/api/cashfree/status)
+  // -------------------------------------------------------------
+  if (pathname === '/api/cashfree/status' && req.method === 'GET') {
+    const db = readDb();
+    return sendJson(res, 200, Object.assign({ success: true }, getCashfreePublicConfig(db)));
+  }
+
+  // -------------------------------------------------------------
+  // 2.2 Cashfree Create Order (/api/cashfree/create-order)
+  // -------------------------------------------------------------
+  if (pathname === '/api/cashfree/create-order' && req.method === 'POST') {
+    try {
+      loadEnv();
+      const body = await parseJsonBody(req);
+      const { userId, amount } = body;
+      const numAmount = Number(Number(amount).toFixed(2));
+
+      if (!userId) {
+        return sendJson(res, 400, { error: 'Please login first to add money.' });
+      }
+      if (!Number.isFinite(numAmount) || numAmount < 1 || numAmount > 50000) {
+        return sendJson(res, 400, { error: 'Amount must be between ₹1 and ₹50,000.' });
+      }
+
+      const db = readDb();
+      const cfg = getCashfreeConfig(db);
+      if (!cfg.enabled) {
+        return sendJson(res, 400, { error: 'Cashfree gateway is not configured yet. Please add App ID & Secret Key in Admin Panel.' });
+      }
+
+      const user = (db.users || []).find(u => u.id === userId);
+      if (!user) {
+        return sendJson(res, 404, { error: 'Retailer account not found.' });
+      }
+
+      const cleanPhone = String(user.mobile || '').replace(/\D/g, '').slice(-10);
+      if (cleanPhone.length !== 10) {
+        return sendJson(res, 400, { error: 'Valid 10-digit mobile number is required for Cashfree checkout.' });
+      }
+
+      const orderId = `JC_${Date.now()}_${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+      const origin = getRequestOrigin(req);
+      const returnUrl = `${origin}/?cf_order_id={order_id}`;
+
+      const orderMeta = {
+        return_url: returnUrl
+      };
+      if (origin.startsWith('https://')) {
+        orderMeta.notify_url = `${origin}/api/cashfree/webhook`;
+      }
+
+      const cfPayload = {
+        order_id: orderId,
+        order_amount: numAmount,
+        order_currency: 'INR',
+        customer_details: {
+          customer_id: String(user.id).replace(/[^a-zA-Z0-9_-]/g, '_'),
+          customer_phone: cleanPhone,
+          customer_name: String(user.shopName || 'Justcard Retailer').slice(0, 60),
+          customer_email: `${cleanPhone}@justcard.click`
+        },
+        order_meta: orderMeta,
+        order_note: `Justcard Wallet Recharge - ${user.shopName || user.mobile}`
+      };
+
+      const cfRes = await cashfreeApiRequest(cfg, 'POST', '/pg/orders', cfPayload);
+      if (cfRes.statusCode < 200 || cfRes.statusCode >= 300 || !cfRes.data || !cfRes.data.payment_session_id) {
+        console.error('[Cashfree create-order error]', cfRes.statusCode, cfRes.data);
+        const msg = (cfRes.data && (cfRes.data.message || cfRes.data.error)) || 'Could not create Cashfree payment order.';
+        return sendJson(res, 502, { error: msg, code: cfRes.data && cfRes.data.code });
+      }
+
+      if (!db.cashfreeOrders) db.cashfreeOrders = [];
+      db.cashfreeOrders.unshift({
+        id: orderId,
+        cfOrderId: cfRes.data.cf_order_id ? String(cfRes.data.cf_order_id) : null,
+        userId: user.id,
+        mobile: user.mobile,
+        shopName: user.shopName || '',
+        amount: numAmount,
+        env: cfg.env,
+        status: cfRes.data.order_status || 'ACTIVE',
+        credited: false,
+        createdAt: new Date().toISOString()
+      });
+      if (db.cashfreeOrders.length > 500) db.cashfreeOrders.length = 500;
+      writeDb(db);
+
+      return sendJson(res, 200, {
+        success: true,
+        orderId,
+        paymentSessionId: cfRes.data.payment_session_id,
+        env: cfg.env,
+        amount: numAmount
+      });
+    } catch (e) {
+      console.error('[Cashfree create-order exception]', e);
+      return sendJson(res, 500, { error: e.message || 'Cashfree order creation failed.' });
+    }
+  }
+
+  // -------------------------------------------------------------
+  // 2.3 Cashfree Verify Order (/api/cashfree/verify-order?orderId=...)
+  // -------------------------------------------------------------
+  if (pathname === '/api/cashfree/verify-order' && req.method === 'GET') {
+    try {
+      loadEnv();
+      const orderId = (parsedUrl.searchParams.get('orderId') || '').trim();
+      if (!orderId) {
+        return sendJson(res, 400, { error: 'orderId is required.' });
+      }
+
+      const db = readDb();
+      const cfg = getCashfreeConfig(db);
+      const localOrder = (db.cashfreeOrders || []).find(o => o.id === orderId);
+      if (!localOrder) {
+        return sendJson(res, 404, { error: 'Order not found.' });
+      }
+
+      if (localOrder.credited) {
+        const user = (db.users || []).find(u => u.id === localOrder.userId);
+        return sendJson(res, 200, {
+          success: true,
+          status: 'PAID',
+          alreadyCredited: true,
+          orderId,
+          amount: localOrder.amount,
+          balance: user ? Number(user.balance || 0) : null,
+          user: user ? {
+            id: user.id,
+            mobile: user.mobile,
+            shopName: user.shopName,
+            balance: Number(user.balance || 0),
+            package: user.package || null,
+            packageStatus: getUserPackageStatus(user)
+          } : null
+        });
+      }
+
+      if (!cfg.hasCreds) {
+        return sendJson(res, 400, { error: 'Cashfree credentials missing.' });
+      }
+
+      const cfRes = await cashfreeApiRequest(cfg, 'GET', `/pg/orders/${encodeURIComponent(orderId)}`);
+      if (cfRes.statusCode < 200 || cfRes.statusCode >= 300) {
+        const msg = (cfRes.data && cfRes.data.message) || 'Could not verify payment with Cashfree.';
+        return sendJson(res, 502, { error: msg });
+      }
+
+      const cfStatus = (cfRes.data && cfRes.data.order_status) || 'UNKNOWN';
+      if (cfStatus === 'PAID') {
+        const creditRes = creditCashfreeOrderIdempotent(db, orderId, cfRes.data);
+        if (!creditRes.ok) {
+          return sendJson(res, 400, { error: creditRes.reason || 'Failed to credit wallet.' });
+        }
+        return sendJson(res, 200, {
+          success: true,
+          status: 'PAID',
+          credited: !creditRes.alreadyCredited,
+          alreadyCredited: creditRes.alreadyCredited,
+          orderId,
+          amount: creditRes.amount || localOrder.amount,
+          balance: creditRes.user ? Number(creditRes.user.balance || 0) : null,
+          user: creditRes.user ? {
+            id: creditRes.user.id,
+            mobile: creditRes.user.mobile,
+            shopName: creditRes.user.shopName,
+            balance: Number(creditRes.user.balance || 0),
+            package: creditRes.user.package || null,
+            packageStatus: getUserPackageStatus(creditRes.user)
+          } : null
+        });
+      }
+
+      localOrder.status = cfStatus;
+      writeDb(db);
+      return sendJson(res, 200, {
+        success: true,
+        status: cfStatus,
+        credited: false,
+        orderId,
+        amount: localOrder.amount
+      });
+    } catch (e) {
+      console.error('[Cashfree verify-order exception]', e);
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // -------------------------------------------------------------
+  // 2.4 Cashfree Webhook (/api/cashfree/webhook)
+  // -------------------------------------------------------------
+  if (pathname === '/api/cashfree/webhook' && req.method === 'POST') {
+    try {
+      loadEnv();
+      const rawBody = await readRawBody(req);
+      const db = readDb();
+      const cfg = getCashfreeConfig(db);
+
+      const sig = req.headers['x-webhook-signature'];
+      const ts = req.headers['x-webhook-timestamp'];
+      if (cfg.secretKey && !verifyCashfreeWebhookSignature(rawBody, ts, sig, cfg.secretKey)) {
+        console.warn('[Cashfree webhook] Invalid signature rejected');
+        return sendJson(res, 401, { error: 'Invalid webhook signature' });
+      }
+
+      let payload = {};
+      try { payload = JSON.parse(rawBody || '{}'); } catch (e) {}
+
+      const orderObj = payload && payload.data && payload.data.order;
+      const paymentObj = payload && payload.data && payload.data.payment;
+      const orderId = orderObj && orderObj.order_id;
+      const payStatus = paymentObj && paymentObj.payment_status;
+
+      if (orderId && payStatus === 'SUCCESS') {
+        creditCashfreeOrderIdempotent(db, orderId, orderObj);
+      }
+
+      return sendJson(res, 200, { success: true });
+    } catch (e) {
+      console.error('[Cashfree webhook error]', e.message);
+      return sendJson(res, 200, { success: false });
+    }
   }
 
   // -------------------------------------------------------------
@@ -582,7 +977,8 @@ const server = http.createServer(async (req, res) => {
       upiConfig: {
         upiId: (db.adminConfig && db.adminConfig.upiId) || DEFAULT_UPI_CONFIG.upiId,
         upiName: (db.adminConfig && db.adminConfig.upiName) || DEFAULT_UPI_CONFIG.upiName
-      }
+      },
+      cashfreeConfig: getCashfreePublicConfig(db)
     });
   }
 
@@ -1120,6 +1516,7 @@ const server = http.createServer(async (req, res) => {
         upiId: (db.adminConfig && db.adminConfig.upiId) || DEFAULT_UPI_CONFIG.upiId,
         upiName: (db.adminConfig && db.adminConfig.upiName) || DEFAULT_UPI_CONFIG.upiName
       },
+      cashfreeConfig: getCashfreeAdminConfig(db),
       users,
       rechargeRequests: rechargeRequests.slice(0, 50),
       transactions: transactions.slice(0, 100)
@@ -1300,6 +1697,42 @@ const server = http.createServer(async (req, res) => {
           upiId: db.adminConfig.upiId,
           upiName: db.adminConfig.upiName
         }
+      });
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message });
+    }
+  }
+
+  // -------------------------------------------------------------
+  // 16.1 Admin Update Cashfree PG Config (/api/admin/cashfree-config)
+  // -------------------------------------------------------------
+  if (pathname === '/api/admin/cashfree-config' && req.method === 'POST') {
+    try {
+      const body = await parseJsonBody(req);
+      const { appId, secretKey, env, enabled } = body;
+
+      const db = readDb();
+      if (!db.adminConfig) db.adminConfig = {};
+      if (!db.adminConfig.cashfree || typeof db.adminConfig.cashfree !== 'object') {
+        db.adminConfig.cashfree = {};
+      }
+      if (typeof appId === 'string') db.adminConfig.cashfree.appId = appId.trim();
+      // Only overwrite secret key when admin provides a new non-empty value
+      if (typeof secretKey === 'string' && secretKey.trim().length > 0) {
+        db.adminConfig.cashfree.secretKey = secretKey.trim();
+      }
+      if (env === 'sandbox' || env === 'production') {
+        db.adminConfig.cashfree.env = env;
+      }
+      if (typeof enabled === 'boolean') {
+        db.adminConfig.cashfree.enabled = enabled;
+      }
+      writeDb(db);
+
+      return sendJson(res, 200, {
+        success: true,
+        message: 'Cashfree Payment Gateway settings saved successfully!',
+        cashfreeConfig: getCashfreeAdminConfig(db)
       });
     } catch (e) {
       return sendJson(res, 500, { error: e.message });

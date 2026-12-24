@@ -403,9 +403,12 @@
             <span style="color:#5f259f;font-weight:800;">PhonePe UPI Recharge Requests (1-Click Balance Credit)</span>
             <span id="pendingRequestsBadge" style="background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:12px;display:none;">0 PENDING</span>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openCashfreeConfigModal()" style="color:#6d28d9;border-color:#c4b5fd;background:#f5f3ff;">
+              <i class="fa-solid fa-bolt"></i> Cashfree Gateway <span id="cfAdminStatusPill" style="margin-left:4px;font-size:9.5px;padding:1px 6px;border-radius:10px;background:#fee2e2;color:#dc2626;font-weight:800;">OFF</span>
+            </button>
             <button type="button" class="btn btn-outline btn-sm" onclick="openUpiConfigModal()" style="color:#2563eb;border-color:#bfdbfe;">
-              <i class="fa-solid fa-gear"></i> UPI Settings (${dbUpiId || '9504329735@okbizaxis'})
+              <i class="fa-solid fa-gear"></i> UPI Settings
             </button>
             <button type="button" class="btn btn-outline btn-sm" onclick="loadDashboardData()"><i class="fa-solid fa-rotate"></i> Refresh</button>
           </div>
@@ -835,6 +838,49 @@
     </div>
   </div>
 
+  <!-- CASHFREE PAYMENT GATEWAY CONFIG MODAL -->
+  <div class="modal-overlay" id="cashfreeConfigModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <b><i class="fa-solid fa-bolt" style="color:#6d28d9;"></i> Cashfree Payment Gateway Settings</b>
+        <button type="button" class="back-btn" style="padding:4px 8px;" onclick="closeModal('cashfreeConfigModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="cashfreeConfigForm">
+          <div id="cfEnvNotice" style="display:none;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:9px;font-size:11.5px;color:#92400e;margin-bottom:12px;">
+            <i class="fa-solid fa-circle-exclamation"></i> Cashfree keys are currently overridden by server <code>.env</code> variables.
+          </div>
+          <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;padding:10px 12px;border-radius:8px;">
+            <label for="cfgCfEnabled" style="margin:0;cursor:pointer;">Enable Cashfree Instant Recharge</label>
+            <input type="checkbox" id="cfgCfEnabled" style="width:18px;height:18px;accent-color:#6d28d9;cursor:pointer;">
+          </div>
+          <div class="form-group">
+            <label>Environment Mode</label>
+            <select id="cfgCfEnv" class="form-input">
+              <option value="production">Production (Live Payments)</option>
+              <option value="sandbox">Sandbox (Testing Mode)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Cashfree App ID (Client ID)</label>
+            <input type="text" id="cfgCfAppId" class="form-input" placeholder="e.g. TEST1234567890... or live App ID">
+          </div>
+          <div class="form-group">
+            <label>Cashfree Secret Key <span id="cfSecretStatusTag" style="font-size:10.5px;color:#059669;font-weight:800;margin-left:6px;"></span></label>
+            <input type="password" id="cfgCfSecretKey" class="form-input" placeholder="Leave blank to keep saved secret key">
+          </div>
+          <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:10px;font-size:11px;color:#5b21b6;margin-bottom:14px;line-height:1.5;">
+            <b>Webhook URL (Cashfree Dashboard me add karein):</b><br>
+            <code id="cfWebhookUrlDisplay" style="word-break:break-all;font-weight:700;"></code>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);">
+            <i class="fa-solid fa-floppy-disk"></i> Save Cashfree Settings
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- CHANGE ADMIN PIN MODAL -->
   <div class="modal-overlay" id="changePinModal">
     <div class="modal-card">
@@ -928,9 +974,27 @@
         }
 
         // UPI Config
-        if (data.adminConfig) {
-          document.getElementById('cfgUpiId').value = data.adminConfig.upiId || '9504329735@okbizaxis';
-          document.getElementById('cfgUpiName').value = data.adminConfig.upiName || 'JUSTCOMES';
+        if (data.upiConfig || data.adminConfig) {
+          const u = data.upiConfig || data.adminConfig;
+          document.getElementById('cfgUpiId').value = u.upiId || '9504329735@okbizaxis';
+          document.getElementById('cfgUpiName').value = u.upiName || 'JUSTCOMES';
+        }
+
+        // Cashfree Config
+        if (data.cashfreeConfig) {
+          const cf = data.cashfreeConfig;
+          const pill = document.getElementById('cfAdminStatusPill');
+          if (pill) {
+            if (cf.isActive) {
+              pill.textContent = cf.env === 'sandbox' ? 'SANDBOX' : 'LIVE';
+              pill.style.background = cf.env === 'sandbox' ? '#fef3c7' : '#d1fae5';
+              pill.style.color = cf.env === 'sandbox' ? '#b45309' : '#047857';
+            } else {
+              pill.textContent = 'OFF';
+              pill.style.background = '#fee2e2';
+              pill.style.color = '#dc2626';
+            }
+          }
         }
 
         // Recharge Requests
@@ -1038,6 +1102,46 @@
         alert('Server communication error: ' + err.message);
       }
     }
+
+    function openCashfreeConfigModal() {
+      const cf = (globalAdminData && globalAdminData.cashfreeConfig) || {};
+      document.getElementById('cfgCfEnabled').checked = cf.enabled !== false && Boolean(cf.appId || cf.hasSecret);
+      document.getElementById('cfgCfEnv').value = cf.env === 'sandbox' ? 'sandbox' : 'production';
+      document.getElementById('cfgCfAppId').value = cf.appId || '';
+      document.getElementById('cfgCfSecretKey').value = '';
+      document.getElementById('cfSecretStatusTag').textContent = cf.hasSecret ? '✓ Already Saved' : '(Not Set)';
+      document.getElementById('cfSecretStatusTag').style.color = cf.hasSecret ? '#059669' : '#dc2626';
+      document.getElementById('cfEnvNotice').style.display = cf.fromEnv ? 'block' : 'none';
+      const origin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://justcard.click';
+      document.getElementById('cfWebhookUrlDisplay').textContent = `${origin}/api/cashfree/webhook`;
+      document.getElementById('cashfreeConfigModal').classList.add('open');
+    }
+
+    document.getElementById('cashfreeConfigForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const enabled = document.getElementById('cfgCfEnabled').checked;
+      const env = document.getElementById('cfgCfEnv').value;
+      const appId = document.getElementById('cfgCfAppId').value.trim();
+      const secretKey = document.getElementById('cfgCfSecretKey').value.trim();
+
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/cashfree-config`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled, env, appId, secretKey })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          alert(`✅ ${data.message}`);
+          closeModal('cashfreeConfigModal');
+          loadDashboardData();
+        } else {
+          alert('Error: ' + (data.error || 'Failed to save Cashfree settings'));
+        }
+      } catch (err) {
+        alert('Server communication error: ' + err.message);
+      }
+    };
 
     function openUpiConfigModal() {
       if (globalAdminData && globalAdminData.adminConfig) {

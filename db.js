@@ -662,7 +662,7 @@ async function syncSnapshot(data) {
         }
       }
 
-      for (const key of ['pricing', 'packages', 'adminConfig']) {
+      for (const key of ['pricing', 'packages', 'adminConfig', 'cashfreeOrders']) {
         if (snap[key] && typeof snap[key] === 'object') {
           const jsonStr = JSON.stringify(snap[key]);
           await pool.query(`

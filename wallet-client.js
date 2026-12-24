@@ -15,6 +15,229 @@
     platinum: { key: 'platinum', name: 'Platinum Plan', durationText: '6 Months', months: 6, price: 1199 },
     diamond: { key: 'diamond', name: 'Diamond Plan', durationText: '1 Year (12 Months)', months: 12, price: 1999 }
   };
+  let cashfreePublicConfig = { enabled: false, env: 'production' };
+  let cashfreeSdkPromise = null;
+
+  function loadCashfreeSdk() {
+    if (window.Cashfree) return Promise.resolve(window.Cashfree);
+    if (cashfreeSdkPromise) return cashfreeSdkPromise;
+    cashfreeSdkPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+      s.async = true;
+      s.onload = () => window.Cashfree ? resolve(window.Cashfree) : reject(new Error('Cashfree SDK failed to initialize'));
+      s.onerror = () => reject(new Error('Could not load Cashfree SDK. Check internet connection.'));
+      document.head.appendChild(s);
+    });
+    return cashfreeSdkPromise;
+  }
+
+  async function verifyCashfreeOrderAndSync(orderId, silent = false) {
+    if (!orderId) return null;
+    try {
+      const res = await fetch(`${API_BASE}/api/cashfree/verify-order?orderId=${encodeURIComponent(orderId)}`);
+      const data = await res.json();
+      if (data && data.status === 'PAID') {
+        if (data.user) {
+          currentUser = Object.assign({}, currentUser || {}, data.user);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(currentUser));
+        } else {
+          await syncUserBalance();
+        }
+        updateHeaderWalletUI();
+        notifyAuthChange();
+        playSuccessSound();
+        showToast(`✅ ₹${Number(data.amount || 0).toFixed(2)} added instantly via Cashfree!`, 'success');
+        return data;
+      } else if (!silent && data && data.status) {
+        showToast(`Payment status: ${data.status}`, 'info');
+      }
+      return data;
+    } catch (e) {
+      if (!silent) showToast('Could not verify payment status. Please refresh.', 'error');
+      return null;
+    }
+  }
+
+  async function checkCashfreeReturnUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const cfOrderId = params.get('cf_order_id');
+      if (!cfOrderId) return;
+      showToast('⏳ Verifying Cashfree payment...', 'info');
+      await verifyCashfreeOrderAndSync(cfOrderId, false);
+      params.delete('cf_order_id');
+      const cleanQuery = params.toString();
+      const cleanUrl = window.location.pathname + (cleanQuery ? '?' + cleanQuery : '') + window.location.hash;
+      window.history.replaceState({}, document.title, cleanUrl);
+    } catch (e) {}
+  }
+
+  async function startCashfreeCheckout(amount, statusBtn) {
+    if (!currentUser) return openAuthModal();
+    const numAmt = Number(amount);
+    if (!Number.isFinite(numAmt) || numAmt < 1) {
+      showToast('Please enter a valid amount (minimum ₹1).', 'error');
+      return;
+    }
+
+    const origText = statusBtn ? statusBtn.innerHTML : '';
+    if (statusBtn) {
+      statusBtn.disabled = true;
+      statusBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Opening Cashfree...';
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/api/cashfree/create-order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: currentUser.id, amount: numAmt })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.paymentSessionId) {
+        throw new Error(data.error || 'Could not start Cashfree checkout.');
+      }
+
+      const CashfreeFn = await loadCashfreeSdk();
+      const cashfree = CashfreeFn({ mode: data.env === 'sandbox' ? 'sandbox' : 'production' });
+
+      const modalEl = document.getElementById('jc-phonepe-recharge-modal');
+      if (modalEl) modalEl.remove();
+
+      const result = await cashfree.checkout({
+        paymentSessionId: data.paymentSessionId,
+        redirectTarget: '_modal'
+      });
+
+      if (result && result.error) {
+        showToast(result.error.message || 'Payment cancelled or failed.', 'error');
+      } else {
+        showToast('⏳ Verifying payment with Cashfree...', 'info');
+        await verifyCashfreeOrderAndSync(data.orderId, false);
+      }
+    } catch (err) {
+      showToast(err.message || 'Cashfree payment failed to start.', 'error');
+    } finally {
+      if (statusBtn) {
+        statusBtn.disabled = false;
+        statusBtn.innerHTML = origText;
+      }
+    }
+  }
+
+  function openCashfreeRechargeModal(initialAmt = '') {
+    if (!currentUser) return openAuthModal();
+
+    const existing = document.getElementById('jc-phonepe-recharge-modal');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.className = 'jc-modal-overlay';
+    overlay.id = 'jc-phonepe-recharge-modal';
+
+    let amt = initialAmt && Number(initialAmt) >= 1 ? Number(initialAmt) : 100;
+    const isSandbox = cashfreePublicConfig.env === 'sandbox';
+
+    overlay.innerHTML = `
+      <div class="jc-modal-card" style="max-width:450px;">
+        <div class="jc-phonepe-header" style="background:linear-gradient(135deg,#071b4d 0%,#4f46e5 55%,#7c3aed 100%);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:38px;height:38px;background:#fff;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#4f46e5;font-size:19px;box-shadow:0 3px 10px rgba(0,0,0,0.18);">
+              <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+              <div style="font-weight:800;font-size:16px;font-family:'Outfit',sans-serif;color:#fff;">
+                Instant Wallet Recharge ${isSandbox ? '<span style="font-size:9px;background:#fde047;color:#071b4d;padding:2px 6px;border-radius:99px;vertical-align:middle;">TEST</span>' : ''}
+              </div>
+              <div style="font-size:11px;opacity:0.9;color:#e0e7ff;">Powered by <b>Cashfree Payments</b> · UPI / Card / NetBanking</div>
+            </div>
+          </div>
+          <button type="button" class="jc-modal-close" id="jcCfCloseBtn" style="background:rgba(255,255,255,0.22);color:#fff;">✕</button>
+        </div>
+
+        <div class="jc-modal-body" style="padding:20px;">
+          <div style="margin-bottom:12px;">
+            <label style="font-size:11.5px;font-weight:800;color:#475569;display:block;margin-bottom:7px;">Select Amount:</label>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+              ${[50, 100, 200, 500, 1000, 2000].map(v => `
+                <button type="button" class="jc-recharge-chip ${amt === v ? 'active' : ''}" data-cf-amt="${v}" style="padding:10px;font-size:14px;font-weight:800;">₹${v}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <label style="font-size:11.5px;font-weight:800;color:#475569;display:block;margin-bottom:6px;">Ya Custom Amount Dalein (₹):</label>
+            <div style="display:flex;align-items:center;background:#fff;border:2px solid #c4b5fd;border-radius:10px;padding:0 12px;">
+              <span style="font-weight:900;color:#4f46e5;font-size:19px;margin-right:6px;">₹</span>
+              <input type="number" id="jcCfAmtInput" class="jc-input" style="border:none;padding:10px 0;font-weight:900;font-size:19px;color:#0f172a;width:100%;outline:none;" value="${amt}" min="1" max="50000" step="1">
+            </div>
+          </div>
+
+          <button type="button" id="jcCfPayBtn" class="jc-btn-submit" style="background:linear-gradient(135deg,#059669 0%,#10b981 100%);padding:13px;font-size:15px;margin-top:0;box-shadow:0 6px 18px rgba(16,185,129,0.32);">
+            <i class="fa-solid fa-shield-halved"></i> Pay ₹${amt} Instantly (Cashfree)
+          </button>
+
+          <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;font-size:11px;color:#64748b;font-weight:600;">
+            <span><i class="fa-solid fa-lock" style="color:#059669;"></i> 100% Secure</span>
+            <span><i class="fa-solid fa-bolt" style="color:#4f46e5;"></i> Auto Balance Credit</span>
+          </div>
+
+          <div style="text-align:center;margin-top:14px;padding-top:12px;border-top:1px dashed #e2e8f0;">
+            <button type="button" id="jcSwitchToManualQrBtn" style="background:transparent;border:0;color:#6d28d9;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;">
+              Ya Manual PhonePe / GPay QR se pay karein
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    const amtInput = document.getElementById('jcCfAmtInput');
+    const payBtn = document.getElementById('jcCfPayBtn');
+
+    function updatePayBtn() {
+      const v = Math.max(0, Number(amtInput.value) || 0);
+      payBtn.innerHTML = `<i class="fa-solid fa-shield-halved"></i> Pay ₹${v} Instantly (Cashfree)`;
+    }
+
+    overlay.querySelectorAll('[data-cf-amt]').forEach(btn => {
+      btn.onclick = () => {
+        overlay.querySelectorAll('[data-cf-amt]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        amtInput.value = btn.dataset.cfAmt;
+        updatePayBtn();
+      };
+    });
+
+    amtInput.oninput = () => {
+      overlay.querySelectorAll('[data-cf-amt]').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.cfAmt) === Number(amtInput.value));
+      });
+      updatePayBtn();
+    };
+
+    document.getElementById('jcCfCloseBtn').onclick = () => overlay.remove();
+    document.getElementById('jcSwitchToManualQrBtn').onclick = () => openPhonePeRechargeModal(amtInput.value);
+    payBtn.onclick = () => startCashfreeCheckout(amtInput.value, payBtn);
+  }
+
+  async function openSmartRechargeModal(initialAmt = '') {
+    if (!currentUser) return openAuthModal();
+    try {
+      const res = await fetch(`${API_BASE}/api/cashfree/status`);
+      const data = await res.json();
+      if (data && typeof data.enabled === 'boolean') {
+        cashfreePublicConfig = { enabled: data.enabled, env: data.env || 'production' };
+      }
+    } catch (e) {}
+
+    if (cashfreePublicConfig.enabled) {
+      openCashfreeRechargeModal(initialAmt);
+    } else {
+      openPhonePeRechargeModal(initialAmt);
+    }
+  }
 
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -31,6 +254,7 @@
       if (data) {
         if (data.pricing) currentPricing = data.pricing;
         if (data.packages) currentPackages = data.packages;
+        if (data.cashfreeConfig) cashfreePublicConfig = data.cashfreeConfig;
       }
     } catch (e) {
       console.warn('Pricing fetch error:', e);
@@ -1525,7 +1749,9 @@
     isLoggedIn: () => !!currentUser,
     openAuth: (tab, cb) => openAuthModal(tab, cb),
     openWalletDashboard: () => openWalletDashboardModal(),
-    openRecharge: (amt) => openPhonePeRechargeModal(amt),
+    openRecharge: (amt) => openSmartRechargeModal(amt),
+    openCashfreeRecharge: (amt) => openCashfreeRechargeModal(amt),
+    openManualQrRecharge: (amt) => openPhonePeRechargeModal(amt),
     buyPackage: (pkgKey) => buyPackage(pkgKey),
     logout: () => {
       currentUser = null;
@@ -1546,6 +1772,7 @@
     if (currentUser) syncUserBalance();
     updateHeaderWalletUI();
     notifyAuthChange();
+    checkCashfreeReturnUrl();
   }
 
   if (document.readyState === 'loading') {
